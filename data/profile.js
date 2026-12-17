@@ -19,7 +19,7 @@ window.PROFILE = {
   location: "",                       // leave empty to hide
   email: "Sinhaamaltash07@gmail.com",
   resume: "https://drive.google.com/file/d/1HjtOz_-32sSQnyBDshacj1KVpoH1dZnS/view?usp=sharing",   // put your PDF in /assets with this name
-  formAction: "https://formspree.io/f/xyejpvdj",                     // optional: paste a free Formspree URL (see README). Empty = opens email app.
+  formAction: "",                     // optional: paste a free Formspree URL (see README). Empty = opens email app.
   links: [
     { label: "LinkedIn", url: "https://www.linkedin.com/in/amaltash-sinha/" },
     { label: "itch.io",  url: "https://droanzer.itch.io/" }
