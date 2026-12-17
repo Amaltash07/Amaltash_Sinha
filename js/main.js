@@ -6,6 +6,22 @@ const ph = t => `<div class="ph">${esc(t)}</div>`;
 const img = (src, alt, fallback = "Add image") => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : ph(fallback);
 const gdoc = d => d.url ? { view: d.url, pdf: d.url, embed: "" } : d.docId ? { view: `https://docs.google.com/document/d/${d.docId}/edit`, embed: `https://docs.google.com/document/d/${d.docId}/preview`, pdf: `https://docs.google.com/document/d/${d.docId}/export?format=pdf` } : null;
 const ORN = "";
+/* The 8 drives shown on the landing octagon. Optional: add  drives: [...]  (8 short names) to data/profile.js to change them. */
+const DRIVES = (P.drives && P.drives.length === 8) ? P.drives : ["Epic Meaning", "Accomplishment", "Creativity", "Ownership", "Social Influence", "Scarcity", "Curiosity", "Loss & Avoidance"];
+/* Octagon with 8 segments. labels=true draws the big landing version, false the small logo mark. */
+function oct(labels) {
+  const pt = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
+  const f = ([x, y]) => x.toFixed(1) + "," + y.toFixed(1);
+  const Ro = 270 / Math.cos(Math.PI / 8), Ri = 135 / Math.cos(Math.PI / 8);
+  let s = "";
+  for (let k = 0; k < 8; k++) {
+    const c = -90 + 45 * k, a = c - 22.5, b = c + 22.5;
+    s += `<polygon class="seg" points="${f(pt(Ri, a))} ${f(pt(Ro, a))} ${f(pt(Ro, b))} ${f(pt(Ri, b))}"/>`;
+    if (labels) { const [x, y] = pt(202, c); s += `<text class="seg-num" x="${x.toFixed(1)}" y="${(y - 6).toFixed(1)}">${k + 1}</text><text class="seg-lab" x="${x.toFixed(1)}" y="${(y + 14).toFixed(1)}">${esc(DRIVES[k])}</text>`; }
+  }
+  return `<svg viewBox="-300 -300 600 600" aria-hidden="true">${s}</svg>`;
+}
+
 
 /* ---------- shared header / footer ---------- */
 const BLUEPRINT = `<svg viewBox="0 0 480 540" role="img" aria-label="Top-down level blockout showing the player route, a landmark, a sightline, and an optional reward room">
@@ -26,7 +42,7 @@ const BLUEPRINT = `<svg viewBox="0 0 480 540" role="img" aria-label="Top-down le
 function shell() {
   const home = document.body.dataset.page === "home" ? "" : "index.html";
   $("#header").outerHTML = `<header class="site-header"><div class="wrap bar">
-    <a class="brand" href="index.html">${esc(P.name)}<span>.</span></a>
+    <a class="brand" href="index.html"><span class="brand-name">${esc(P.name)}</span><span class="brand-mark">${oct(false)}</span></a>
     <button class="menu-btn" aria-expanded="false">Menu +</button>
     <nav aria-label="Main"><a href="${home}#projects">Work</a><a href="games.html">Games</a><a href="${home}#documents">GDD / LDD</a>
     <a href="${home}#about">About</a><a href="${home}#experience">Experience</a><a href="${home}#contact" class="nav-cta">Contact ↗</a></nav></div></header>`;
@@ -167,9 +183,40 @@ function games() {
     }).join("") + `</section>`;
 }
 
+/* ---------- LANDING INTRO (home page only) ---------- */
+function intro() {
+  let seen = false;
+  try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
+  if (seen || location.hash) return;                 // show once per visit; skip when linking to a section
+  window.scrollTo(0, 0);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = document.createElement("div");
+  el.id = "intro"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Welcome");
+  el.innerHTML = `<div class="intro-bg"></div><div class="oct-wrap">${oct(true)}</div>
+    <button class="intro-name" type="button">${esc(P.name)}</button><p class="intro-hint">Click my name to enter</p>`;
+  document.body.append(el); document.body.classList.add("intro-on");
+  const btn = $(".intro-name", el); btn.focus({ preventScroll: true });
+  const done = () => { el.remove(); document.body.classList.remove("intro-on"); try { sessionStorage.setItem("introSeen", "1"); } catch (e) {} };
+  btn.onclick = () => {
+    btn.onclick = null;
+    if (reduce || !el.animate) return done();
+    const wrap = $(".oct-wrap", el), bg = $(".intro-bg", el), hint = $(".intro-hint", el);
+    const n = btn.getBoundingClientRect(), t = $(".brand-name").getBoundingClientRect();     // name: centre -> header
+    const o = wrap.getBoundingClientRect(), m = $(".brand-mark").getBoundingClientRect();   // octagon: centre -> right of name
+    el.classList.add("leaving");
+    const opt = { duration: 1100, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" };
+    btn.animate([{ transform: "none" }, { transform: `translate(${t.left - n.left}px,${t.top - n.top}px) scale(${t.width / n.width})` }], opt);
+    wrap.animate([{ transform: "none" }, { transform: `translate(${m.left + m.width / 2 - o.left - o.width / 2}px,${m.top + m.height / 2 - o.top - o.height / 2}px) scale(${m.width / o.width})` }], opt);
+    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, fill: "forwards", easing: "ease-out" });
+    hint.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
+    setTimeout(done, 1120);
+  };
+}
+
 try {
   shell();
   ({ home, project, games })[document.body.dataset.page]();
+  if (document.body.dataset.page === "home") intro();
 } catch (err) {
   console.error(err);
   $("#app").innerHTML = `<section class="wrap"><div class="empty">Something went wrong: ${esc(err.message)}.<br>Make sure every file in /js and /data was uploaded from the latest zip, then hard refresh (Ctrl+Shift+R).</div></section>`;
