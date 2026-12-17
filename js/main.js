@@ -88,20 +88,40 @@ function home() {
     <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>
 
   <section id="experience" class="wrap">${head("Experience", "Newest first")}
-    ${EXPERIENCE.map(j => `<div class="job"><div><h3>${esc(j.role)}</h3><span class="meta">${esc(j.company)} · ${esc(j.dates)}</span></div>${j.points.length ? `<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</section>
+    <div class="timeline">${EXPERIENCE.map(j => `<div class="tl-item"><div class="tl-date">${esc(j.dates)}</div><div class="tl-body">
+      <h3>${esc(j.role)}</h3><span class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)} ↗</a>` : esc(j.company)}</span>
+      ${(j.points || []).length ? `<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div>`).join("")}</div></section>
 
   <section id="contact" class="wrap contact">${head("Have a world to <em>build?</em>", "Contact")}
     <div class="contact-grid"><div><p class="intro">Open to game design and level design roles. Send a message or write to me directly.</p>
     <a class="big-mail" href="mailto:${esc(P.email)}">${esc(P.email)} ↗</a><p class="links">${links}</p>
     <a class="btn ghost" href="${esc(P.resume)}">Download résumé ↓</a></div>
-    <form id="cf" ${P.formAction ? `action="${esc(P.formAction)}" method="POST"` : ""}>
+    <form id="cf">
+      <input type="hidden" name="_subject" value="[Portfolio] New message">
+      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
       <input name="name" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" placeholder="Your email" aria-label="Your email" required>
-      <textarea name="message" rows="5" placeholder="Your message" aria-label="Your message" required></textarea><button class="btn primary" type="submit">Send message ↗</button></form></div></section>`;
+      <textarea name="message" rows="5" placeholder="Your message" aria-label="Your message" required></textarea>
+      <button class="btn primary" type="submit">Send message ↗</button><p id="cf-note" class="meta" role="status"></p></form></div></section>`;
 
   wireEmbeds();
-  if (!P.formAction) $("#cf").onsubmit = e => {
-    e.preventDefault(); const f = new FormData(e.target);
-    location.href = `mailto:${P.email}?subject=${encodeURIComponent("Portfolio message from " + f.get("name"))}&body=${encodeURIComponent(f.get("message") + "\n\n" + f.get("email"))}`;
+  const form = $("#cf");
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(form), btn = form.querySelector("button"), note = $("#cf-note");
+    if (!P.formAction) {   // fallback: opens the visitor's email app
+      location.href = `mailto:${P.email}?subject=${encodeURIComponent("Portfolio message from " + f.get("name"))}&body=${encodeURIComponent(f.get("message") + "\n\n" + f.get("email"))}`;
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Sending...";
+    try {
+      const r = await fetch(P.formAction, { method: "POST", body: f, headers: { Accept: "application/json" } });
+      if (!r.ok) throw new Error("failed");
+      form.reset(); note.textContent = "Message sent. Thank you, I'll reply soon.";
+    } catch (err) {
+      note.textContent = "Could not send. Please email me directly at " + P.email;
+    }
+    btn.disabled = false; btn.textContent = "Send message ↗";
   };
 }
 
@@ -132,11 +152,11 @@ function project() {
 
 /* ---------- GAMES PAGE ---------- */
 function games() {
-   // [title, group name in projects.js, empty message, number of columns]
+  // [title, group name in projects.js, empty message, number of columns]
   const groups = [
-    ["Released on Steam",     "steam",  "Steam releases are on the way.", 2],
-    ["Major projects",        "major",  "Projects are on the way.",       3],
-    ["Systems I've developed","system", "Systems are on the way.",        3]
+    ["Released on Steam",      "steam",  "Steam releases are on the way.", 2],
+    ["Major projects",         "major",  "Projects are on the way.",       3],
+    ["Systems I've developed", "system", "Systems are on the way.",        3]
   ];
   $("#app").innerHTML = `<section class="wrap">${head("Games &amp; <em>systems.</em>", "Released titles, major projects, and systems")}` +
     groups.map(([t, g, note, cols]) => {
@@ -147,5 +167,10 @@ function games() {
     }).join("") + `</section>`;
 }
 
-shell();
-({ home, project, games })[document.body.dataset.page]();
+try {
+  shell();
+  ({ home, project, games })[document.body.dataset.page]();
+} catch (err) {
+  console.error(err);
+  $("#app").innerHTML = `<section class="wrap"><div class="empty">Something went wrong: ${esc(err.message)}.<br>Make sure every file in /js and /data was uploaded from the latest zip, then hard refresh (Ctrl+Shift+R).</div></section>`;
+}
