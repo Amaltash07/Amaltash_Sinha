@@ -25,19 +25,19 @@ function oct(labels) {
 
 /* ---------- shared header / footer ---------- */
 const BLUEPRINT = `<svg viewBox="0 0 480 540" role="img" aria-label="Top-down level blockout showing the player route, a landmark, a sightline, and an optional reward room">
-<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
-<marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#cdf564"/></marker></defs>
+<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path class="bp-gridline" d="M20 0H0V20"/></pattern>
+<marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path class="bp-arrow" d="M0 0L8 4L0 8z"/></marker></defs>
 <rect width="480" height="540" fill="url(#g)"/>
-<g fill="#181816" stroke="#4b4b43" stroke-width="1.5"><rect x="50" y="390" width="110" height="90"/><rect x="90" y="250" width="30" height="140"/>
-<rect x="60" y="130" width="220" height="120"/><rect x="280" y="170" width="90" height="30"/><rect x="370" y="110" width="80" height="110"/>
-<rect x="160" y="40" width="160" height="70"/><rect x="230" y="110" width="20" height="20"/></g>
-<polygon points="105,235 235,140 265,235" fill="#cdf564" fill-opacity=".09"/>
-<polyline class="route" pathLength="1" points="105,470 105,300 105,200 170,190 240,150 240,70" fill="none" stroke="#cdf564" stroke-width="2.5" marker-end="url(#ar)"/>
-<polyline points="240,190 330,185 410,165" fill="none" stroke="#8c8b82" stroke-width="1.5" stroke-dasharray="4 5"/>
-<circle cx="105" cy="470" r="6" fill="#cdf564"/><circle cx="170" cy="165" r="16" fill="none" stroke="#efeee8" stroke-width="1.5"/><circle cx="170" cy="165" r="4" fill="#efeee8"/>
-<g fill="#8c8b82" font-family="DM Mono,monospace" font-size="10" letter-spacing=".6"><text x="58" y="408">START</text><text x="66" y="148">HUB</text>
-<text x="190" y="162" fill="#efeee8">LANDMARK</text><text x="378" y="130">OPTIONAL</text><text x="378" y="143">REWARD</text><text x="172" y="60">GOAL</text>
-<text x="118" y="290" fill="#cdf564">SIGHTLINE</text><text x="20" y="28">LEVEL BLOCKOUT / TOP-DOWN</text><text x="372" y="28">PORTFOLIO 2026</text><text x="20" y="520">DESIGN WITH INTENT: space, systems, player experience</text></g></svg>`;
+<g class="bp-room-g"><rect class="bp-room" x="50" y="390" width="110" height="90"/><rect class="bp-room" x="90" y="250" width="30" height="140"/>
+<rect class="bp-room" x="60" y="130" width="220" height="120"/><rect class="bp-room" x="280" y="170" width="90" height="30"/><rect class="bp-room" x="370" y="110" width="80" height="110"/>
+<rect class="bp-room" x="160" y="40" width="160" height="70"/><rect class="bp-room" x="230" y="110" width="20" height="20"/></g>
+<polygon class="bp-sight" points="105,235 235,140 265,235"/>
+<polyline class="route bp-route" pathLength="1" points="105,470 105,300 105,200 170,190 240,150 240,70" marker-end="url(#ar)"/>
+<polyline class="bp-opt" points="240,190 330,185 410,165"/>
+<circle class="bp-start" cx="105" cy="470" r="6"/><circle class="bp-ring" cx="170" cy="165" r="16"/><circle class="bp-dot" cx="170" cy="165" r="4"/>
+<g class="bp-text"><text x="58" y="408">START</text><text x="66" y="148">HUB</text><text class="hi" x="192" y="162">LANDMARK</text>
+<text x="378" y="130">OPTIONAL</text><text x="378" y="147">REWARD</text><text x="172" y="62">GOAL</text><text class="acc" x="118" y="292">SIGHTLINE</text>
+<text x="20" y="28">LEVEL BLOCKOUT</text><text x="350" y="28">PORTFOLIO 2026</text><text x="20" y="518">DESIGN WITH INTENT</text></g></svg>`;
 
 function shell() {
   const home = document.body.dataset.page === "home" ? "" : "index.html";
@@ -63,13 +63,13 @@ function docRow(d) {
   return `<div><div class="doc">
     <div><span class="tag meta">${esc(d.type)}</span> <span class="status ${ok ? "ok" : ""}">${esc(d.status)}</span>
     <h3 style="font-size:1.05rem;margin:.2rem 0">${esc(d.title)}</h3><span class="meta">${esc(d.desc)}</span></div>
-    <div>${g ? `${g.embed ? `<button class="btn" data-embed="${esc(g.embed)}">Read here</button><a class="btn" href="${g.pdf}">Download PDF</a>` : ""}
+    <div class="btns">${g ? `${g.embed ? `<button class="btn" data-embed="${esc(g.embed)}">Read now</button><a class="btn" href="${g.pdf}">Download PDF</a>` : ""}
     <a class="btn" href="${g.view}" target="_blank" rel="noreferrer">${g.embed ? "Open" : "Open PDF"}</a>` : `<span class="meta">Coming soon</span>`}</div></div></div>`;
 }
 function wireEmbeds(root = document) {
   root.querySelectorAll("[data-embed]").forEach(b => b.onclick = () => {
     const slot = b.closest(".doc").parentElement, open = slot.querySelector(".embed");
-    if (open) { open.remove(); b.textContent = "Read here"; return; }
+    if (open) { open.remove(); b.textContent = "Read now"; return; }
     slot.insertAdjacentHTML("beforeend", `<iframe class="embed" src="${b.dataset.embed}" title="Document viewer"></iframe>`);
     b.textContent = "Close";
   });
@@ -85,18 +85,18 @@ function home() {
     <p class="label"><i class="dot"></i>${esc(P.subtitle)}</p>
     <h1>${esc(P.heroLine)} <em>${esc(P.heroAccent)}</em></h1>
     <p class="intro">${esc(P.intro)}</p>
-    <div class="actions"><a class="btn primary" href="#projects">Explore selected work ↘</a><a class="btn ghost" href="#contact">Get in touch ↗</a></div>
+    <div class="actions"><a class="btn primary" href="#projects">See the work now ↘</a><a class="btn ghost" href="#contact">Let's talk now ↗</a></div>
     <div class="hero-meta"><div><span class="label">Focus</span>${esc(P.focus)}</div><div><span class="label">Tools</span>${esc(P.tools)}</div></div>
   </div><figure class="hero-art">${P.heroImage ? `<img src="${esc(P.heroImage)}" alt="Featured level">` : BLUEPRINT}</figure></section>
 
   <section id="projects" class="wrap">${head("Built with <em>purpose.</em>", "Selected work")}
     <div class="grid">${PROJECTS.filter(p => p.group !== "system").slice(0, 6).map(projectCard).join("")}</div></section>
 
-  <section id="documents" class="wrap">${head("Design <em>documents.</em>", "GDD / LDD. Read here or download.")}${DOC_GROUPS.map(([title, type, note]) => { const ds = DOCUMENTS.filter(d => d.type === type);
+  <section id="documents" class="wrap">${head("Design <em>documents.</em>", "GDD / LDD. Read now or download.")}${DOC_GROUPS.map(([title, type, note]) => { const ds = DOCUMENTS.filter(d => d.type === type);
       return `<div class="doc-group"><div class="group-head"><h3>${title}</h3><span class="meta">${ds.length ? ds.length + (ds.length > 1 ? " documents" : " document") : "Coming soon"}</span></div>${ds.length ? ds.map(docRow).join("") : `<div class="empty">${note}</div>`}</div>`; }).join("")}</section>
 
   <section id="about" class="wrap">${head("The <em>designer.</em>", "About")}<div class="about">
-    <div class="bio">${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
+    <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
       ${P.education.map(e => `<div class="edu"><span class="label">Education</span><strong>${esc(e.degree)}</strong><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></div>`).join("")}</div>
     <div>${P.skills.map(s => `<div class="skill-row"><span class="label">${esc(s.group)}</span><div>${s.items.map(([n, l]) => `<span class="chip">${esc(n)}${l ? ` <small>${esc(l)}</small>` : ""}</span>`).join("")}</div></div>`).join("")}</div></div></section>
 
@@ -110,15 +110,15 @@ function home() {
       ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div>`).join("")}</div></section>
 
   <section id="contact" class="wrap contact">${head("Have a world to <em>build?</em>", "Contact")}
-    <div class="contact-grid"><div><p class="intro">Open to game design and level design roles. Send a message or write to me directly.</p>
+    <div class="contact-grid"><div><p class="intro">Open to game design and level design roles right now. Write to me today and I will reply fast.</p>
     <a class="big-mail" href="mailto:${esc(P.email)}">${esc(P.email)} ↗</a><p class="links">${links}</p>
-    <a class="btn ghost" href="${esc(P.resume)}">Download résumé ↓</a></div>
+    <a class="btn ghost" href="${esc(P.resume)}">Get my résumé now ↓</a></div>
     <form id="cf">
       <input type="hidden" name="_subject" value="[Portfolio] New message">
       <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
       <input name="name" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" placeholder="Your email" aria-label="Your email" required>
       <textarea name="message" rows="5" placeholder="Your message" aria-label="Your message" required></textarea>
-      <button class="btn primary" type="submit">Send message ↗</button><p id="cf-note" class="meta" role="status"></p></form></div></section>`;
+      <button class="btn primary" type="submit">Send it now ↗</button><p id="cf-note" class="meta" role="status"></p></form></div></section>`;
 
   wireEmbeds();
   const form = $("#cf");
@@ -137,7 +137,7 @@ function home() {
     } catch (err) {
       note.textContent = "Could not send. Please email me directly at " + P.email;
     }
-    btn.disabled = false; btn.textContent = "Send message ↗";
+    btn.disabled = false; btn.textContent = "Send it now ↗";
   };
 }
 
@@ -183,9 +183,17 @@ function games() {
     }).join("") + `</section>`;
 }
 
+/* fade each section in as ONE group (never child by child, so overlaps never show through) */
+function reveal() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .06 });
+  document.querySelectorAll("main section:not(.hero)").forEach(s => { s.classList.add("reveal"); io.observe(s); });
+}
+
 try {
   shell();
   ({ home, project, games })[document.body.dataset.page]();
+  reveal();
 } catch (err) {
   console.error(err);
   $("#app").innerHTML = `<section class="wrap"><div class="empty">Something went wrong: ${esc(err.message)}.<br>Make sure every file in /js and /data was uploaded from the latest zip, then hard refresh (Ctrl+Shift+R).</div></section>`;
