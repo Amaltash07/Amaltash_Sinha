@@ -46,17 +46,17 @@ const pointLI = s => { const i = s.indexOf(": "); return i > 0 ? `<li><b>${esc(s
 const gameCard = (p, full = true) => {          // full=false: compact card for the home page
   const url = `project.html?id=${esc(p.id)}`, store = storeOf(p), cover = p.cover || (p.images || [])[0];
   const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => full && real(v));
-  return `<article class="card gcard">${cover ? `<a class="thumb" href="${url}" aria-label="${esc(p.title)} case study">${img(cover, p.title)}</a>` : ""}
+  return `<article class="card gcard"><a class="thumb${cover ? "" : " blank"}" href="${url}" aria-label="${esc(p.title)} case study">${cover ? img(cover, p.title) : `<span class="ph">${esc(p.title)}</span>`}</a>
   <div class="body"><p class="meta">${esc(p.kind)} · ${esc(p.year)}</p><h3><a href="${url}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p>
   ${facts.length ? `<dl class="gfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
   ${full && (p.points || []).length ? `<ul class="gpoints">${p.points.map(pointLI).join("")}</ul>` : ""}
-  <div class="btns">${store ? `<a class="btn solid" href="${esc(store.url)}" target="_blank" rel="noreferrer">${esc(store.label)} ${ic("arrow-up-right")}</a>` : ""}<a class="btn" href="${url}">Case study ${ic("arrow-right")}</a></div></div></article>`;
+  <div class="btns">${store ? `<a class="btn primary" href="${esc(store.url)}" target="_blank" rel="noreferrer">${esc(store.label)} ${ic("arrow-up-right")}</a>` : ""}<a class="btn" href="${url}">Case study ${ic("arrow-right")}</a></div></div></article>`;
 };
 const projGroup = (title, ps, cols, empty, full = true) => `<div class="group"><h3 class="group-title">${title}</h3>${ps.length ? `<div class="grid c${cols}">${ps.map(p => gameCard(p, full)).join("")}</div>` : `<p class="meta">${empty}</p>`}</div>`;
 
 function docRow(d) {
   const g = gdoc(d);
-  return `<div class="doc-slot"><div class="doc"><div><h3>${esc(d.title)}</h3><p class="meta">${esc(d.desc)}${d.status === "In progress" ? " · In progress" : ""}</p></div>
+  return `<div class="doc-slot"><div class="doc"><div><span class="tag">${esc(d.type)}</span> <span class="status${d.status === "Complete" ? " ok" : ""}">${esc(d.status)}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(d.desc)}</span></div>
     <div class="btns">${g ? (g.embed ? `<button class="btn" data-embed="${esc(g.embed)}">Read now</button><a class="btn" href="${g.pdf}">Download PDF ${ic("download")}</a>` : "") +
     `<a class="btn" href="${g.view}" target="_blank" rel="noreferrer">${g.embed ? "Open" : "Open PDF"} ${ic("arrow-up-right")}</a>` : `<span class="meta">Coming soon</span>`}</div></div></div>`;
 }
@@ -77,16 +77,29 @@ const QUESTS = (P.sideQuests && P.sideQuests.length) ? P.sideQuests : [
   { title: "Storyteller", text: "I build characters, conflicts, and worlds, then let players discover them in their own order." }];
 const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "personal" };
 const onHome = key => PROJECTS.filter(p => (p.home || HOME_FALLBACK[p.id]) === key);
-const head = t => `<div class="sec-head"><h2>${t}</h2></div>`;
 
-/* The actual product, front and centre: the featured game (first Steam title). Add a cover image to show a screenshot. */
-function heroFeature() {
-  const f = PROJECTS.find(p => p.group === "steam") || PROJECTS[0]; if (!f) return "";
-  const src = P.heroImage || f.cover || (f.images || [])[0], store = storeOf(f), url = `project.html?id=${esc(f.id)}`;
-  return `<figure class="hero-art${src ? "" : " noimg"}">${src ? `<a class="thumb" href="${url}" aria-label="${esc(f.title)} case study">${img(src, f.title)}</a>` : ""}
-    <figcaption><h2><a href="${url}">${esc(f.title)}</a></h2><p>${esc(f.summary)}</p>
-    <p class="meta">${esc([(f.roles || []).join(", "), real(f.engine) ? f.engine : ""].filter(Boolean).join(" · "))}</p>
-    <div class="btns">${store ? `<a class="btn solid" href="${esc(store.url)}" target="_blank" rel="noreferrer">${esc(store.label)} ${ic("arrow-up-right")}</a>` : ""}<a class="btn" href="${url}">Case study ${ic("arrow-right")}</a></div></figcaption></figure>`;
+const accent = t => esc(t).replace(/(\S+)$/, "<em>$1</em>");          // the last word of each headline gets the accent
+const head = (t, note = "") => `<div class="sec-head"><h2>${accent(t)}</h2><span class="meta">${esc(note)}</span></div>`;
+const BLUEPRINT = `<svg viewBox="0 0 480 540" role="img" aria-label="Top-down level blockout showing the player route, a landmark, a sightline, and an optional reward room">
+<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path class="bp-gridline" d="M20 0H0V20"/></pattern>
+<marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path class="bp-arrow" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect width="480" height="540" fill="url(#g)"/>
+<g><rect class="bp-room" x="50" y="390" width="110" height="90"/><rect class="bp-room" x="90" y="250" width="30" height="140"/>
+<rect class="bp-room" x="60" y="130" width="220" height="120"/><rect class="bp-room" x="280" y="170" width="90" height="30"/><rect class="bp-room" x="370" y="110" width="80" height="110"/>
+<rect class="bp-room" x="160" y="40" width="160" height="70"/><rect class="bp-room" x="230" y="110" width="20" height="20"/></g>
+<polygon class="bp-sight" points="105,235 235,140 265,235"/>
+<polyline class="route bp-route" pathLength="1" points="105,470 105,300 105,200 170,190 240,150 240,70" marker-end="url(#ar)"/>
+<polyline class="bp-opt" points="240,190 330,185 410,165"/>
+<circle class="bp-start" cx="105" cy="470" r="6"/><circle class="bp-ring" cx="170" cy="165" r="16"/><circle class="bp-dot" cx="170" cy="165" r="4"/>
+<g class="bp-text"><text x="58" y="408">START</text><text x="66" y="148">HUB</text><text class="hi" x="192" y="162">LANDMARK</text>
+<text x="378" y="130">OPTIONAL</text><text x="378" y="147">REWARD</text><text x="172" y="62">GOAL</text><text class="acc" x="118" y="292">SIGHTLINE</text>
+<text x="20" y="28">LEVEL BLOCKOUT</text><text x="350" y="28">PORTFOLIO 2026</text><text x="20" y="518">DESIGN WITH INTENT</text></g></svg>`;
+
+/* each section fades in as ONE group (never child by child, so overlaps never show through) */
+function reveal() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .06 });
+  document.querySelectorAll("main section:not(.hero)").forEach(s => { s.classList.add("reveal"); io.observe(s); });
 }
 
 /* ---------- HOME ---------- */
@@ -95,40 +108,41 @@ function home() {
   const stats = [[P.yearsExperience || "2+", "years in game design"], [PROJECTS.filter(p => p.group === "steam").length, "games on Steam"], [DOCUMENTS.length, "design documents"], [EXPERIENCE.length, "roles held"]];
   $("#app").innerHTML = `
   <section class="hero wrap" id="top"><div class="hero-copy">
-    <h1>${esc(P.headline || "I design game feel, mechanics, and levels.")}</h1>
+    <p class="label"><i class="dot"></i>${esc(P.subtitle)}</p>
+    <h1>${accent(P.headline || "I design game feel, mechanics, and levels.")}</h1>
     <p class="intro">${esc(P.intro)}</p>
     <div class="actions"><a class="btn primary lg" href="mailto:${esc(P.email)}?subject=Role%20enquiry">Email me now ${ic("arrow-up-right")}</a><a class="btn ghost" href="#projects">See the games ${ic("arrow-down")}</a></div>
-    <dl class="hero-meta"><div><dt>Focus</dt><dd>${esc(P.focus)}</dd></div><div><dt>Tools</dt><dd>${esc(P.tools)}</dd></div></dl></div>
-    ${heroFeature()}</section>
+    <div class="hero-meta"><div><span class="label">Focus</span>${esc(P.focus)}</div><div><span class="label">Tools</span>${esc(P.tools)}</div></div>
+  </div><figure class="hero-art">${P.heroImage ? `<img src="${esc(P.heroImage)}" alt="Featured level">` : BLUEPRINT}</figure></section>
 
   <section class="wrap" aria-label="At a glance"><dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl></section>
 
-  <section id="projects" class="wrap">${head("Games and personal projects")}
+  <section id="projects" class="wrap">${head("Games and personal projects", "Selected work")}
     ${projGroup("Released / In development", onHome("released"), 2, "Released titles are on the way.", false)}
     ${projGroup("Personal projects", onHome("personal"), 3, "Personal projects are on the way.", false)}
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
 
-  <section id="documents" class="wrap">${head("Design documents: GDDs, LDDs, and game breakdowns")}
+  <section id="documents" class="wrap">${head("Design documents: GDDs, LDDs, and game breakdowns", "Read here or download")}
     ${DOC_GROUPS.map(([t, type, note]) => { const ds = DOCUMENTS.filter(d => d.type === type); return `<div class="group"><h3 class="group-title">${t}</h3>${ds.length ? ds.map(docRow).join("") : `<p class="meta">${note}</p>`}</div>`; }).join("")}</section>
 
-  <section id="about" class="wrap">${head("A game designer focused on feel and mechanics")}<div class="about">
-    <div class="bio">${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
-      ${P.education.map(e => `<p class="edu"><b>${esc(e.degree)}</b><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></p>`).join("")}</div>
+  <section id="about" class="wrap">${head("A game designer focused on feel and mechanics", "About")}<div class="about">
+    <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
+      ${P.education.map(e => `<div class="edu"><span class="label">Education</span><b>${esc(e.degree)}</b><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></div>`).join("")}</div>
     <div>${P.skills.map(s => `<div class="skill-row"><span class="label">${esc(s.group)}</span><div>${s.items.map(([n, l]) => `<span class="chip">${esc(n)}${l ? ` <small>${esc(l)}</small>` : ""}</span>`).join("")}</div></div>`).join("")}</div></div></section>
 
-  <section id="sidequests" class="wrap">${head("Outside work: " + QUESTS.map(q => q.title).join(", "))}
-    <div class="quests">${QUESTS.map(q => `<div class="quest"><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p></div>`).join("")}</div></section>
+  <section id="sidequests" class="wrap">${head("Outside work: " + QUESTS.map(q => q.title).join(", "), "Off the clock")}
+    <div class="quests">${QUESTS.map((q, i) => `<div class="quest"><span class="label">Side quest 0${i + 1}</span><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p></div>`).join("")}</div></section>
 
-  <section id="process" class="wrap">${head("How I take a level from idea to playtest")}
-    <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>
+  <section id="process" class="wrap">${head("How I take a level from idea to playtest", "Process")}
+    <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>
 
-  <section id="experience" class="wrap">${head("Work experience")}
-    <div class="timeline">${EXPERIENCE.map(j => `<div class="tl-item"><div class="tl-date mono">${esc(j.dates)}</div><div class="tl-body">
-      <h3>${esc(j.role)}</h3><p class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>` : esc(j.company)}</p>
+  <section id="experience" class="wrap">${head("Work experience", "Newest first")}
+    <div class="timeline">${EXPERIENCE.map(j => `<div class="tl-item"><div class="tl-date">${esc(j.dates)}</div><div class="tl-body">
+      <h3>${esc(j.role)}</h3><span class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>` : esc(j.company)}</span>
       ${(j.points || []).length ? `<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      ${(j.tags || []).length ? `<p class="meta">${j.tags.map(esc).join(" · ")}</p>` : ""}</div></div>`).join("")}</div></section>
+      ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div>`).join("")}</div></section>
 
-  <section id="contact" class="wrap">${head("Hiring a game or level designer? Email me.")}
+  <section id="contact" class="wrap">${head("Hiring a game or level designer? Email me.", "Contact")}
     <div class="contact-grid"><div><p class="intro">I'm open to game design and level design roles right now. Write to me today and I will reply fast.</p>
       <a class="big-mail" href="mailto:${esc(P.email)}">${esc(P.email)}</a>
       <div class="actions"><button class="btn" id="copy" type="button">Copy email ${ic("copy")}</button><a class="btn" href="${esc(P.resume)}" target="_blank" rel="noreferrer">Résumé ${ic("download")}</a></div>
@@ -138,7 +152,7 @@ function home() {
       <textarea name="message" rows="5" placeholder="Your message" aria-label="Your message" required></textarea>
       <button class="btn primary" type="submit">Send it now ${ic("arrow-up-right")}</button><p id="cf-note" class="meta" role="status"></p></form></div></section>`;
   wireEmbeds();
-  const cp = $("#copy"); cp.onclick = async () => {         // feedback: the button confirms the copy
+  const cp = $("#copy"); cp.onclick = async () => {
     try { await navigator.clipboard.writeText(P.email); cp.innerHTML = `Copied ${ic("check")}`; } catch (e) { cp.textContent = "Select the address above"; }
     setTimeout(() => cp.innerHTML = `Copy email ${ic("copy")}`, 1800);
   };
@@ -166,7 +180,7 @@ function project() {
   const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => real(v));
   const pd = (p.docs || []).map(id => DOCUMENTS.find(d => d.id === id)).filter(Boolean);
   const parts = {
-    head: `<div class="p-hero wrap"><p class="meta">${esc(p.kind)} · ${esc(p.year)}</p><h1>${esc(p.title)}</h1><p class="intro">${esc(p.summary)}</p>
+    head: `<div class="p-hero wrap"><span class="tag">${esc(p.kind)} · ${esc(p.year)}</span><h1>${esc(p.title)}</h1><p class="intro">${esc(p.summary)}</p>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div class="actions">${(p.links || []).filter(l => l.url).map((l, i) => `<a class="btn${i === 0 ? " primary lg" : ""}" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ${ic("arrow-up-right")}</a>`).join("")}</div></div>`,
     video: p.video ? `<iframe class="video" src="${esc(p.video)}" title="${esc(p.title)} video" allowfullscreen></iframe>` : "",
@@ -183,7 +197,7 @@ function project() {
 /* ---------- GAMES PAGE ---------- */
 function games() {
   const by = g => PROJECTS.filter(p => p.group === g);
-  $("#app").innerHTML = `<section class="wrap">${head("Games and systems I've designed")}
+  $("#app").innerHTML = `<section class="wrap">${head("Games and systems I've designed", "Released titles, major projects, and systems")}
     ${projGroup("Released / In development", by("steam"), 2, "Released titles are on the way.")}
     ${projGroup("Major projects", by("major"), 3, "Projects are on the way.")}
     ${projGroup("Systems I've developed", by("system"), 3, "Systems are on the way.")}</section>`;
@@ -192,6 +206,7 @@ function games() {
 try {
   shell();
   ({ home, project, games })[PAGE]();
+  reveal();
 } catch (err) {
   console.error(err);
   $("#app").innerHTML = `<section class="wrap"><p class="meta">Something went wrong: ${esc(err.message)}.<br>Make sure every file in /js and /data was uploaded from the latest zip, then hard refresh (Ctrl+Shift+R).</p></section>`;
