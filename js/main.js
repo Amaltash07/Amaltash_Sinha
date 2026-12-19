@@ -77,6 +77,19 @@ function wireEmbeds(root = document) {
 
 /* ---------- HOME ---------- */
 const DOC_GROUPS = [["Game Breakdowns", "Breakdown", "Breakdowns are on the way."], ["Game Design Documents", "GDD", "GDDs are on the way."], ["Level Design Documents", "LDD", "LDDs are on the way."]];
+/* Home page groups. A project's  home: "released" | "personal"  (in data/projects.js) decides where it appears; no home = not shown on the home page. */
+const HOME_FALLBACK = { "multiversal-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "personal" };
+const homeGroup = (title, key, cols, note) => {
+  const ps = PROJECTS.filter(p => (p.home || HOME_FALLBACK[p.id]) === key);
+  return `<div class="doc-group"><div class="group-head"><h3>${title}</h3><span class="meta">${ps.length || "Coming soon"}</span></div>${
+    ps.length ? `<div class="grid flat c${cols}">${ps.map(projectCard).join("")}</div>` : `<div class="empty">${note}</div>`}</div>`;
+};
+/* Side quests. Optional: add  sideQuests: [{title:"...", text:"..."}]  to data/profile.js to change them. */
+const QUESTS = (P.sideQuests && P.sideQuests.length) ? P.sideQuests : [
+  { title: "Dungeon Master", text: "I run tabletop campaigns and write the stories behind the worlds my players explore." },
+  { title: "Football", text: "I play football. Reading space, timing, and teamwork on the pitch feeds how I think about movement and flow in a level." },
+  { title: "Storyteller", text: "I build characters, conflicts, and worlds, then let players discover them in their own order." }
+];
 const head = (t, note = "") => `<div class="sec-head"><h2>${t}</h2><span class="meta">${esc(note)}</span></div>`;
 function home() {
   const links = P.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ↗</a>`).join("");
@@ -90,7 +103,9 @@ function home() {
   </div><figure class="hero-art">${P.heroImage ? `<img src="${esc(P.heroImage)}" alt="Featured level">` : BLUEPRINT}</figure></section>
 
   <section id="projects" class="wrap">${head("Built with <em>purpose.</em>", "Selected work")}
-    <div class="grid">${PROJECTS.filter(p => p.group !== "system").slice(0, 6).map(projectCard).join("")}</div></section>
+    ${homeGroup("Released / In development", "released", 2, "Released titles are on the way.")}
+    ${homeGroup("Personal projects", "personal", 3, "Personal projects are on the way.")}
+    <p style="text-align:center"><a class="btn" href="games.html">Browse all games</a></p></section>
 
   <section id="documents" class="wrap">${head("Design <em>documents.</em>", "GDD / LDD. Read now or download.")}${DOC_GROUPS.map(([title, type, note]) => { const ds = DOCUMENTS.filter(d => d.type === type);
       return `<div class="doc-group"><div class="group-head"><h3>${title}</h3><span class="meta">${ds.length ? ds.length + (ds.length > 1 ? " documents" : " document") : "Coming soon"}</span></div>${ds.length ? ds.map(docRow).join("") : `<div class="empty">${note}</div>`}</div>`; }).join("")}</section>
@@ -99,6 +114,9 @@ function home() {
     <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
       ${P.education.map(e => `<div class="edu"><span class="label">Education</span><strong>${esc(e.degree)}</strong><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></div>`).join("")}</div>
     <div>${P.skills.map(s => `<div class="skill-row"><span class="label">${esc(s.group)}</span><div>${s.items.map(([n, l]) => `<span class="chip">${esc(n)}${l ? ` <small>${esc(l)}</small>` : ""}</span>`).join("")}</div></div>`).join("")}</div></div></section>
+
+  <section id="sidequests" class="wrap">${head("Side <em>quests.</em>", "Off the clock")}
+    <div class="quests">${QUESTS.map((q, i) => `<div class="quest"><span class="label">Side quest 0${i + 1}</span><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p></div>`).join("")}</div></section>
 
   <section id="process" class="wrap">${head("How I <em>work.</em>", "Process")}
     <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>
