@@ -43,16 +43,16 @@ function shell() {
 /* ---------- shared pieces ---------- */
 const pointLI = s => { const i = s.indexOf(": "); return i > 0 ? `<li><b>${esc(s.slice(0, i))}:</b> ${esc(s.slice(i + 2))}</li>` : `<li>${esc(s)}</li>`; };
 /* The same card is used on the home page and the Games page, so they always match. */
-const gameCard = p => {
+const gameCard = (p, full = true) => {          // full=false: compact card for the home page
   const url = `project.html?id=${esc(p.id)}`, store = storeOf(p), cover = p.cover || (p.images || [])[0];
-  const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => real(v));
+  const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => full && real(v));
   return `<article class="card gcard">${cover ? `<a class="thumb" href="${url}" aria-label="${esc(p.title)} case study">${img(cover, p.title)}</a>` : ""}
   <div class="body"><p class="meta">${esc(p.kind)} · ${esc(p.year)}</p><h3><a href="${url}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p>
   ${facts.length ? `<dl class="gfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-  ${(p.points || []).length ? `<ul class="gpoints">${p.points.map(pointLI).join("")}</ul>` : ""}
+  ${full && (p.points || []).length ? `<ul class="gpoints">${p.points.map(pointLI).join("")}</ul>` : ""}
   <div class="btns">${store ? `<a class="btn solid" href="${esc(store.url)}" target="_blank" rel="noreferrer">${esc(store.label)} ${ic("arrow-up-right")}</a>` : ""}<a class="btn" href="${url}">Case study ${ic("arrow-right")}</a></div></div></article>`;
 };
-const projGroup = (title, ps, cols, empty) => `<div class="group"><h3 class="group-title">${title}</h3>${ps.length ? `<div class="grid c${cols}">${ps.map(gameCard).join("")}</div>` : `<p class="meta">${empty}</p>`}</div>`;
+const projGroup = (title, ps, cols, empty, full = true) => `<div class="group"><h3 class="group-title">${title}</h3>${ps.length ? `<div class="grid c${cols}">${ps.map(p => gameCard(p, full)).join("")}</div>` : `<p class="meta">${empty}</p>`}</div>`;
 
 function docRow(d) {
   const g = gdoc(d);
@@ -104,8 +104,8 @@ function home() {
   <section class="wrap" aria-label="At a glance"><dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl></section>
 
   <section id="projects" class="wrap">${head("Games and personal projects")}
-    ${projGroup("Released / In development", onHome("released"), 2, "Released titles are on the way.")}
-    ${projGroup("Personal projects", onHome("personal"), 3, "Personal projects are on the way.")}
+    ${projGroup("Released / In development", onHome("released"), 2, "Released titles are on the way.", false)}
+    ${projGroup("Personal projects", onHome("personal"), 3, "Personal projects are on the way.", false)}
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
 
   <section id="documents" class="wrap">${head("Design documents: GDDs, LDDs, and game breakdowns")}
