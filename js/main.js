@@ -44,12 +44,19 @@ function shell() {
   $("#header").outerHTML = `<header class="site-header"><div class="wrap bar">
     <a class="brand" href="index.html"><span class="brand-name">${esc(P.name)}</span><span class="brand-mark">${oct(false)}</span></a>
     <button class="menu-btn" aria-expanded="false">Menu +</button>
-    <nav aria-label="Main"><a href="${home}#projects">Work</a><a href="games.html">Games</a><a href="${home}#documents">GDD / LDD</a>
+    <nav aria-label="Main"><a href="${home}#projects">Projects</a>
+    <div class="dd"><button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true">Portfolio <span aria-hidden="true">▾</span></button>
+      <div class="dd-menu"><a href="games.html">Games</a><a href="${home}#documents">GDD / LDD</a></div></div>
     <a href="${home}#about">About</a><a href="${home}#experience">Experience</a><a href="${home}#contact" class="nav-cta">Contact ↗</a></nav></div></header>`;
   $("#footer").outerHTML = `<footer class="footer wrap"><span>${esc(P.name)}. ${esc(P.title)}</span><a href="#top">Back to top ↑</a></footer>`;
   const b = $(".menu-btn"), n = $("nav");
   b.onclick = () => b.setAttribute("aria-expanded", n.classList.toggle("open"));
-  n.onclick = () => n.classList.remove("open");
+  n.onclick = e => { if (e.target.closest("a")) n.classList.remove("open"); };
+  const dd = $(".dd"), db = $(".dd-btn");
+  const setDD = on => { dd.classList.toggle("open", on); db.setAttribute("aria-expanded", on); };
+  db.onclick = e => { e.stopPropagation(); setDD(!dd.classList.contains("open")); };
+  document.addEventListener("click", () => setDD(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setDD(false); });
 }
 
 /* ---------- reusable pieces ---------- */
@@ -78,7 +85,7 @@ function wireEmbeds(root = document) {
 /* ---------- HOME ---------- */
 const DOC_GROUPS = [["Game Breakdowns", "Breakdown", "Breakdowns are on the way."], ["Game Design Documents", "GDD", "GDDs are on the way."], ["Level Design Documents", "LDD", "LDDs are on the way."]];
 /* Home page groups. A project's  home: "released" | "personal"  (in data/projects.js) decides where it appears; no home = not shown on the home page. */
-const HOME_FALLBACK = { "multiversal-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "personal" };
+const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "personal" };
 const homeGroup = (title, key, cols, note) => {
   const ps = PROJECTS.filter(p => (p.home || HOME_FALLBACK[p.id]) === key);
   return `<div class="doc-group"><div class="group-head"><h3>${title}</h3><span class="meta">${ps.length || "Coming soon"}</span></div>${
@@ -101,6 +108,10 @@ function home() {
     <div class="actions"><a class="btn primary" href="#projects">See the work now ↘</a><a class="btn ghost" href="#contact">Let's talk now ↗</a></div>
     <div class="hero-meta"><div><span class="label">Focus</span>${esc(P.focus)}</div><div><span class="label">Tools</span>${esc(P.tools)}</div></div>
   </div><figure class="hero-art">${P.heroImage ? `<img src="${esc(P.heroImage)}" alt="Featured level">` : BLUEPRINT}</figure></section>
+
+  <section class="wrap stats" aria-label="At a glance">
+    ${[[P.yearsExperience || "2+", "years in game design"], [PROJECTS.filter(p => p.group === "steam").length, "titles on Steam"], [DOCUMENTS.length, "design documents"], [EXPERIENCE.length, "roles held"]]
+      .map(([n, l]) => `<div class="stat"><strong>${esc(n)}</strong><span class="meta">${esc(l)}</span></div>`).join("")}</section>
 
   <section id="projects" class="wrap">${head("Built with <em>purpose.</em>", "Selected work")}
     ${homeGroup("Released / In development", "released", 2, "Released titles are on the way.")}
@@ -171,9 +182,9 @@ function project() {
       <p class="meta" >${esc(p.summary)}</p>
       <div class="facts"><div><small>ROLE</small>${esc(p.roles.join(", "))}</div><div><small>ENGINE</small>${esc(p.engine)}</div>
       <div><small>TEAM</small>${esc(p.team)}</div><div><small>DURATION</small>${esc(p.duration)}</div></div>
-      ${p.links.filter(l => l.url).map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`).join("")}</div>`,
+      ${p.links.filter(l => l.url).map((l, i) => `<a class="btn${i === 0 ? " primary" : ""}" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ↗</a>`).join("")}</div>`,
     video: p.video ? `<iframe class="video" src="${esc(p.video)}" title="${esc(p.title)} video" allowfullscreen></iframe>` : "",
-    text: `<div class="prose">${(p.mechanics || []).length ? `<h3>Core mechanics</h3><ul>${p.mechanics.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${[["The problem", p.problem], ["What I built", p.solution], ["What I learned", p.learned]].filter(x => x[1]).map(([t, v]) => `<h3>${t}</h3><p>${esc(v)}</p>`).join("")}</div>`,
+    text: `<div class="prose">${(p.mechanics || []).length ? `<h3>Core mechanics</h3><ul>${p.mechanics.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${[["The world", p.world], ["The problem", p.problem], ["What I built", p.solution], ["What I learned", p.learned]].filter(x => x[1]).map(([t, v]) => `<h3>${t}</h3><p>${esc(v)}</p>`).join("")}</div>`,
     gallery: `<div class="shots g2">${imgs.map(shot).join("")}</div>`,
     story: imgs.map((s, i) => `<div class="story-block">${shot(s, i)}<div class="prose" style="margin:0"><h3>${["The problem", "The solution", "What I learned"][i % 3]}</h3><p>${esc([p.problem, p.solution, p.learned][i % 3])}</p></div></div>`).join(""),
     docs: `<div class="sec-title" style="margin-top:3rem"><h2>Documentation</h2></div>${(p.docs || []).map(id => DOCUMENTS.find(d => d.id === id)).filter(Boolean).map(docRow).join("") || `<div class="empty">Add document ids to this project's "docs" list.</div>`}`
@@ -188,7 +199,7 @@ function project() {
 function games() {
   // [title, group name in projects.js, empty message, number of columns]
   const groups = [
-    ["Released on Steam",      "steam",  "Steam releases are on the way.", 2],
+    ["Released / In development",      "steam",  "Steam releases are on the way.", 2],
     ["Major projects",         "major",  "Projects are on the way.",       3],
     ["Systems I've developed", "system", "Systems are on the way.",        3]
   ];
