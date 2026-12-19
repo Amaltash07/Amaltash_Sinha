@@ -65,6 +65,19 @@ const projectCard = p => `<a class="card" href="project.html?id=${esc(p.id)}">
   <div class="body"><span class="meta tag">${esc(p.kind)} · ${esc(p.year)}</span><h3>${esc(p.title)}</h3>
   <p>${esc(p.summary)}</p><span class="meta">${esc(p.roles.join(" / "))} · ${esc(p.engine)}</span></div></a>`;
 
+/* One rich card used on BOTH the home page and the Games page, so they always match. */
+const pointLI = s => { const i = s.indexOf(": "); return i > 0 ? `<li><b>${esc(s.slice(0, i))}:</b> ${esc(s.slice(i + 2))}</li>` : `<li>${esc(s)}</li>`; };
+const gameCard = p => {
+  const url = `project.html?id=${esc(p.id)}`, store = (p.links || []).find(l => l.url);
+  const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => v && !String(v).startsWith("Add"));
+  return `<article class="card gcard"><a class="thumb" href="${url}" aria-label="${esc(p.title)} case study">${img(p.cover || p.images[0], p.title, "Add cover image")}</a>
+  <div class="body"><span class="meta tag">${esc(p.kind)} · ${esc(p.year)}</span>
+  <h3><a href="${url}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p>
+  ${facts.length ? `<dl class="gfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+  ${(p.points || []).length ? `<ul class="gpoints">${p.points.map(pointLI).join("")}</ul>` : ""}
+  <div class="btns">${store ? `<a class="btn primary" href="${esc(store.url)}" target="_blank" rel="noreferrer">${esc(store.label)} ↗</a>` : ""}<a class="btn" href="${url}">Case study →</a></div></div></article>`;
+};
+
 function docRow(d) {
   const g = gdoc(d), ok = d.status === "Complete";
   return `<div><div class="doc">
@@ -89,7 +102,7 @@ const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released
 const homeGroup = (title, key, cols, note) => {
   const ps = PROJECTS.filter(p => (p.home || HOME_FALLBACK[p.id]) === key);
   return `<div class="doc-group"><div class="group-head"><h3>${title}</h3><span class="meta">${ps.length || "Coming soon"}</span></div>${
-    ps.length ? `<div class="grid flat c${cols}">${ps.map(projectCard).join("")}</div>` : `<div class="empty">${note}</div>`}</div>`;
+    ps.length ? `<div class="grid flat c${cols}">${ps.map(gameCard).join("")}</div>` : `<div class="empty">${note}</div>`}</div>`;
 };
 /* Side quests. Optional: add  sideQuests: [{title:"...", text:"..."}]  to data/profile.js to change them. */
 const QUESTS = (P.sideQuests && P.sideQuests.length) ? P.sideQuests : [
@@ -184,7 +197,7 @@ function project() {
       <div><small>TEAM</small>${esc(p.team)}</div><div><small>DURATION</small>${esc(p.duration)}</div></div>
       ${p.links.filter(l => l.url).map((l, i) => `<a class="btn${i === 0 ? " primary" : ""}" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ↗</a>`).join("")}</div>`,
     video: p.video ? `<iframe class="video" src="${esc(p.video)}" title="${esc(p.title)} video" allowfullscreen></iframe>` : "",
-    text: `<div class="prose">${(p.mechanics || []).length ? `<h3>Core mechanics</h3><ul>${p.mechanics.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${[["The world", p.world], ["The problem", p.problem], ["What I built", p.solution], ["What I learned", p.learned]].filter(x => x[1]).map(([t, v]) => `<h3>${t}</h3><p>${esc(v)}</p>`).join("")}</div>`,
+    text: `<div class="prose">${(p.mechanics || []).length ? `<h3>Core mechanics</h3><ul>${p.mechanics.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${(p.points || []).length ? `<h3>What I did</h3><ul>${p.points.map(pointLI).join("")}</ul>` : ""}${[["The world", p.world], ["The problem", p.problem], ["What I built", p.solution], ["What I learned", p.learned]].filter(x => x[1]).map(([t, v]) => `<h3>${t}</h3><p>${esc(v)}</p>`).join("")}</div>`,
     gallery: `<div class="shots g2">${imgs.map(shot).join("")}</div>`,
     story: imgs.map((s, i) => `<div class="story-block">${shot(s, i)}<div class="prose" style="margin:0"><h3>${["The problem", "The solution", "What I learned"][i % 3]}</h3><p>${esc([p.problem, p.solution, p.learned][i % 3])}</p></div></div>`).join(""),
     docs: `<div class="sec-title" style="margin-top:3rem"><h2>Documentation</h2></div>${(p.docs || []).map(id => DOCUMENTS.find(d => d.id === id)).filter(Boolean).map(docRow).join("") || `<div class="empty">Add document ids to this project's "docs" list.</div>`}`
@@ -207,7 +220,7 @@ function games() {
     groups.map(([t, g, note, cols]) => {
       const ps = PROJECTS.filter(p => p.group === g);
       return `<div class="doc-group"><div class="group-head"><h3>${t}</h3><span class="meta">${ps.length || "Coming soon"}</span></div>${
-        ps.length ? `<div class="grid flat c${cols}">${ps.map(projectCard).join("")}</div>` : `<div class="empty">${note}</div>`
+        ps.length ? `<div class="grid flat c${cols}">${ps.map(gameCard).join("")}</div>` : `<div class="empty">${note}</div>`
       }</div>`;
     }).join("") + `</section>`;
 }

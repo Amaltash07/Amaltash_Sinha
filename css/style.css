@@ -83,6 +83,14 @@ section.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var
 .card .body{padding:var(--s3) var(--s3) var(--s4)}.card h3{font-size:1.7rem;margin:.5rem 0 .6rem}.card p{font-size:var(--t-md)}.card .meta{display:block;margin-top:var(--s2)}
 .grid.flat .card:first-child{grid-column:auto}.grid.flat .card:first-child .thumb{aspect-ratio:16/9}
 .grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.c3 .card h3{font-size:1.35rem}.grid.c3 .card p{font-size:var(--t-sm)}
+/* rich game cards (home + Games page) */
+.gcard .body{display:flex;flex-direction:column;gap:var(--s2)}.gcard h3{margin:.2rem 0 0}.gcard h3 a:hover{text-decoration:underline}
+.gfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2) var(--s3);margin:0}.gfacts div{min-width:0}
+.gfacts dt{font:500 var(--t-xs) var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}.gfacts dd{margin:0;font-weight:600;color:var(--text);font-size:var(--t-sm)}
+.gpoints{list-style:none;padding:0;display:grid;gap:.6rem;font-size:var(--t-sm)}.gpoints li{padding-left:1rem;position:relative}
+.gpoints li::before{content:"";position:absolute;left:0;top:.65em;width:5px;height:5px;background:var(--dim)}.gpoints b{color:var(--text);font-weight:600}
+.gcard .btns{margin-top:auto;padding-top:var(--s1)}.gcard .btn{flex:1;justify-content:center;padding:.8rem .6rem}
+.prose ul{padding-left:1.1rem}.prose li{margin-bottom:.5rem}.prose li b{color:var(--text);font-weight:600}
 /* documents */
 .doc-group{margin-bottom:var(--s5)}.group-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s2)}.group-head h3{font-size:1.5rem}
 .doc{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:space-between;align-items:center;background:var(--panel);box-shadow:var(--sh-1);padding:var(--s3);margin-bottom:var(--s2)}
