@@ -59,7 +59,8 @@ const gameCard = (p, full = true) => {          // full=false: compact card for 
   ${full && (p.points || []).length ? `<ul class="gpoints">${p.points.map(pointLI).join("")}</ul>` : ""}
   <div class="btns">${store ? `<a class="btn primary" href="${esc(store.url)}" target="_blank" rel="noreferrer">${esc(store.label)} ${ic("arrow-up-right")}</a>` : ""}<a class="btn" href="${url}">Case study ${ic("arrow-right")}</a></div></div></article>`;
 };
-const projGroup = (title, ps, cols, empty, full = true) => `<div class="group"><h3 class="group-title">${title}</h3>${ps.length ? `<div class="grid c${cols}">${ps.map(p => gameCard(p, full)).join("")}</div>` : `<p class="meta">${empty}</p>`}</div>`;
+const byYear = ps => ps.slice().sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0));   // newest first
+const projGroup = (title, ps, cols, empty, full = true) => `<div class="group"><h3 class="group-title">${title}</h3>${ps.length ? `<div class="grid c${cols}">${byYear(ps).map(p => gameCard(p, full)).join("")}</div>` : `<p class="meta">${empty}</p>`}</div>`;
 
 function docRow(d) {
   const g = gdoc(d);
@@ -82,7 +83,7 @@ const QUESTS = (P.sideQuests && P.sideQuests.length) ? P.sideQuests : [
   { title: "Dungeon Master", text: "I run tabletop campaigns and write the stories behind the worlds my players explore." },
   { title: "Football", text: "I play football. Reading space, timing, and teamwork on the pitch feeds how I think about movement and flow in a level." },
   { title: "Storyteller", text: "I build characters, conflicts, and worlds, then let players discover them in their own order." }];
-const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "jam", "psycho-dude": "jam", "soul-bound-odyssey": "jam", "the-last-hue": "jam" };
+const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "personal", "psycho-dude": "personal", "soul-bound-odyssey": "personal", "the-last-hue": "personal" };
 const onHome = key => PROJECTS.filter(p => (p.home || HOME_FALLBACK[p.id]) === key);
 
 const accent = t => esc(t).replace(/(\S+)$/, "<em>$1</em>");          // the last word of each headline gets the accent
@@ -127,7 +128,6 @@ function home() {
   <section id="projects" class="wrap">${head("Games and personal projects", "Selected work")}
     ${projGroup("Released / In development", onHome("released"), 2, "Released titles are on the way.", false)}
     ${projGroup("Personal projects", onHome("personal"), 3, "Personal projects are on the way.", false)}
-    ${projGroup("Game jam projects", onHome("jam"), 2, "Game jam projects are on the way.", false)}
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
 
   <section id="documents" class="wrap">${head("Design documents: GDDs, LDDs, and game breakdowns", "Read here or download")}
@@ -188,12 +188,12 @@ function project() {
   const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => real(v));
   const pd = (p.docs || []).map(id => DOCUMENTS.find(d => d.id === id)).filter(Boolean);
   const parts = {
-    head: `<div class="p-hero wrap"><span class="tag">${esc(p.kind)} · ${esc(p.year)}</span><h1>${esc(p.title)}</h1>${real(p.summary) ? `<p class="intro">${esc(p.summary)}</p>` : ""}
+    head: `<div class="p-hero wrap"><span class="tag">${esc(p.kind)} · ${esc(p.year)}</span><h1>${esc(p.title)}</h1>${real(p.summary) && !p.description ? `<p class="intro">${esc(p.summary)}</p>` : ""}
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div class="actions">${(p.links || []).filter(l => l.url).map((l, i) => `<a class="btn${i === 0 ? " primary lg" : ""}" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ${ic("arrow-up-right")}</a>`).join("")}</div></div>`,
     cover: (p.cover || imgs[0]) ? `<div class="thumb banner">${img(p.cover || imgs[0], p.title)}</div>` : "",
     video: p.video ? `<iframe class="video" src="${esc(p.video)}" title="${esc(p.title)} video" allowfullscreen></iframe>` : "",
-    text: `<div class="prose">${(p.points || []).length ? `<h3>What I did</h3><ul>${p.points.map(pointLI).join("")}</ul>` : ""}${(p.mechanics || []).length ? `<h3>Core mechanics</h3><ul>${p.mechanics.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${[["The world", p.world], ["The problem", p.problem], ["What I built", p.solution], ["What I learned", p.learned]].filter(x => x[1]).map(([t, v]) => `<h3>${t}</h3><p>${esc(v)}</p>`).join("")}</div>`,
+    text: `<div class="prose">${p.description ? `<h3>About the game</h3><p>${esc(p.description)}</p>` : ""}${(p.points || []).length ? `<h3>What I did</h3><ul>${p.points.map(pointLI).join("")}</ul>` : ""}${(p.mechanics || []).length ? `<h3>Core mechanics</h3><ul>${p.mechanics.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${[["The world", p.world], ["The problem", p.problem], ["What I built", p.solution], ["What I learned", p.learned]].filter(x => x[1]).map(([t, v]) => `<h3>${t}</h3><p>${esc(v)}</p>`).join("")}</div>`,
     gallery: imgs.length ? `<div class="shots">${imgs.map(shot).join("")}</div>` : "",
     story: imgs.map((s, i) => `<div class="story-block">${shot(s, i)}<div class="prose"><h3>${["The problem", "The solution", "What I learned"][i % 3]}</h3><p>${esc([p.problem, p.solution, p.learned][i % 3])}</p></div></div>`).join(""),
     docs: pd.length ? `<div class="sec-head"><h2>Design documents</h2></div>${pd.map(docRow).join("")}` : ""
@@ -209,7 +209,6 @@ function games() {
   $("#app").innerHTML = `<section class="wrap">${head("Games and systems I've designed", "Released titles, major projects, and systems")}
     ${projGroup("Released / In development", by("steam"), 2, "Released titles are on the way.")}
     ${projGroup("Major projects", by("major"), 3, "Projects are on the way.")}
-    ${projGroup("Game jam projects", by("jam"), 2, "Game jam projects are on the way.")}
     ${projGroup("Systems I've developed", by("system"), 3, "Systems are on the way.")}</section>`;
 }
 
