@@ -86,17 +86,10 @@ window.PROJECTS = [
     mechanics: [],
     problem: "", solution: "", learned: "",
     images: [], video: "", docs: [], links: [] },
-<<<<<<< Updated upstream
-  { group: "jam", home: "jam", id: "the-last-hue", title: "The Last Hue", year: "2025", kind: "Game Jam",
-    roles: ["Game Designer","Narrative Designer,Game Developer"], engine: "Unreal", team: "Solo", duration: "2 days",
-    layout: "gallery", cover: "assets/images/lasthue-cover",
-    summary: "A game jam project made in 2 days with the concept of everything is temperory so we decide to go with the colors are temperory in the world, you play as person who has lost his memories and you have to find pices of pictures to complete your memeory.",
-=======
   { group: "major", home: "personal", id: "the-last-hue", title: "The Last Hue", year: "2025", kind: "Game Jam",
     roles: ["Game Designer","Narrative Designer"], engine: "Add engine", team: "Add team size", duration: "Add duration",
     layout: "gallery", cover: "",
     summary: "A game jam project where I worked as the game designer and narrative designer.",
->>>>>>> Stashed changes
     mechanics: [], world: "",
     problem: "", solution: "", learned: "",
     images: [], video: "", docs: [], links: [{label:"View on itch.io",url:"https://droanzer.itch.io/the-last-hue"}] }
