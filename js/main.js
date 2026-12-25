@@ -54,7 +54,7 @@ const gameCard = (p, full = true) => {          // full=false: compact card for 
   const url = `project.html?id=${esc(p.id)}`, store = storeOf(p), cover = p.cover || (p.images || [])[0];
   const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => full && real(v));
   return `<article class="card gcard"><a class="thumb${cover ? "" : " blank"}" href="${url}" aria-label="${esc(p.title)} case study">${cover ? img(cover, p.title) : `<span class="ph">${esc(p.title)}</span>`}</a>
-  <div class="body"><p class="meta">${esc(p.kind)} · ${esc(p.year)}</p><h3><a href="${url}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p>
+  <div class="body"><p class="meta">${esc(p.kind)} · ${esc(p.year)}</p><h3><a href="${url}">${esc(p.title)}</a></h3>${real(p.summary) ? `<p>${esc(p.summary)}</p>` : ""}
   ${facts.length ? `<dl class="gfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
   ${full && (p.points || []).length ? `<ul class="gpoints">${p.points.map(pointLI).join("")}</ul>` : ""}
   <div class="btns">${store ? `<a class="btn primary" href="${esc(store.url)}" target="_blank" rel="noreferrer">${esc(store.label)} ${ic("arrow-up-right")}</a>` : ""}<a class="btn" href="${url}">Case study ${ic("arrow-right")}</a></div></div></article>`;
@@ -82,7 +82,7 @@ const QUESTS = (P.sideQuests && P.sideQuests.length) ? P.sideQuests : [
   { title: "Dungeon Master", text: "I run tabletop campaigns and write the stories behind the worlds my players explore." },
   { title: "Football", text: "I play football. Reading space, timing, and teamwork on the pitch feeds how I think about movement and flow in a level." },
   { title: "Storyteller", text: "I build characters, conflicts, and worlds, then let players discover them in their own order." }];
-const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "personal" };
+const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "jam", "psycho-dude": "jam", "soul-bound-odyssey": "jam", "the-last-hue": "jam" };
 const onHome = key => PROJECTS.filter(p => (p.home || HOME_FALLBACK[p.id]) === key);
 
 const accent = t => esc(t).replace(/(\S+)$/, "<em>$1</em>");          // the last word of each headline gets the accent
@@ -127,6 +127,7 @@ function home() {
   <section id="projects" class="wrap">${head("Games and personal projects", "Selected work")}
     ${projGroup("Released / In development", onHome("released"), 2, "Released titles are on the way.", false)}
     ${projGroup("Personal projects", onHome("personal"), 3, "Personal projects are on the way.", false)}
+    ${projGroup("Game jam projects", onHome("jam"), 2, "Game jam projects are on the way.", false)}
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
 
   <section id="documents" class="wrap">${head("Design documents: GDDs, LDDs, and game breakdowns", "Read here or download")}
@@ -187,7 +188,7 @@ function project() {
   const facts = [["Role", (p.roles || []).join(", ")], ["Engine", p.engine], ["Team", p.team], ["Duration", p.duration]].filter(([, v]) => real(v));
   const pd = (p.docs || []).map(id => DOCUMENTS.find(d => d.id === id)).filter(Boolean);
   const parts = {
-    head: `<div class="p-hero wrap"><span class="tag">${esc(p.kind)} · ${esc(p.year)}</span><h1>${esc(p.title)}</h1><p class="intro">${esc(p.summary)}</p>
+    head: `<div class="p-hero wrap"><span class="tag">${esc(p.kind)} · ${esc(p.year)}</span><h1>${esc(p.title)}</h1>${real(p.summary) ? `<p class="intro">${esc(p.summary)}</p>` : ""}
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div class="actions">${(p.links || []).filter(l => l.url).map((l, i) => `<a class="btn${i === 0 ? " primary lg" : ""}" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ${ic("arrow-up-right")}</a>`).join("")}</div></div>`,
     cover: (p.cover || imgs[0]) ? `<div class="thumb banner">${img(p.cover || imgs[0], p.title)}</div>` : "",
@@ -208,6 +209,7 @@ function games() {
   $("#app").innerHTML = `<section class="wrap">${head("Games and systems I've designed", "Released titles, major projects, and systems")}
     ${projGroup("Released / In development", by("steam"), 2, "Released titles are on the way.")}
     ${projGroup("Major projects", by("major"), 3, "Projects are on the way.")}
+    ${projGroup("Game jam projects", by("jam"), 2, "Game jam projects are on the way.")}
     ${projGroup("Systems I've developed", by("system"), 3, "Systems are on the way.")}</section>`;
 }
 
