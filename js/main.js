@@ -106,13 +106,13 @@ const BLUEPRINT = `<svg viewBox="0 0 480 540" role="img" aria-label="Top-down le
 /* each section fades in as ONE group (never child by child, so overlaps never show through) */
 function reveal() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .06 });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0 });
   document.querySelectorAll("main section:not(.hero)").forEach(s => { s.classList.add("reveal"); io.observe(s); });
 }
 
 /* experience entries lean toward the pointer (mouse only) */
 function magnet() {
-  if (!matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches || innerWidth < 901 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.querySelectorAll(".tl-item").forEach(item => {
     const body = item.querySelector(".tl-body");
     item.onpointermove = e => {
