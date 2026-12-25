@@ -1,6 +1,13 @@
 /* ============ WORK EXPERIENCE — newest first. Copy a block per job. ============ */
 window.EXPERIENCE = [
   {
+    role: "Game Design Professor",
+    company: "Artemisia College of Art and Design",
+    dates: "Nov 2025 - Present",
+    points: [],
+    tags: []
+  },
+  {
     role: "Game and Level Designer",
     company: "12tec Labs",
     dates: "Jun 2026 - Present",
@@ -11,13 +18,6 @@ window.EXPERIENCE = [
     role: "Lead Level Designer",
     company: "Blood Nexus Studio",
     dates: "Jan 2026 - Mar 2026",
-    points: [],
-    tags: []
-  },
-  {
-    role: "Game Design Professor",
-    company: "Artemisia College of Art and Design",
-    dates: "Nov 2025 - Present",
     points: [],
     tags: []
   },

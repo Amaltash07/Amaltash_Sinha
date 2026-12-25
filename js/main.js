@@ -110,6 +110,20 @@ function reveal() {
   document.querySelectorAll("main section:not(.hero)").forEach(s => { s.classList.add("reveal"); io.observe(s); });
 }
 
+/* experience entries lean toward the pointer (mouse only) */
+function magnet() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".tl-item").forEach(item => {
+    const body = item.querySelector(".tl-body");
+    item.onpointermove = e => {
+      const r = item.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      body.style.transform = `translate(${(x * 18).toFixed(1)}px, ${(y * 10).toFixed(1)}px)`;
+    };
+    item.onpointerleave = () => body.style.transform = "";
+  });
+}
+
 /* ---------- HOME ---------- */
 function home() {
   const links = P.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ${ic("arrow-up-right")}</a>`).join("");
@@ -145,10 +159,10 @@ function home() {
     <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>
 
   <section id="experience" class="wrap">${head("Work experience", "Newest first")}
-    <div class="timeline">${EXPERIENCE.map(j => `<div class="tl-item"><div class="tl-date">${esc(j.dates)}</div><div class="tl-body">
-      <h3>${esc(j.role)}</h3><span class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>` : esc(j.company)}</span>
-      ${(j.points || []).length ? `<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div>`).join("")}</div></section>
+    <div class="timeline">${EXPERIENCE.map(j => `<div class="tl-item" tabindex="0"><div class="tl-date">${esc(j.dates)}</div><div class="tl-body">
+      <h3>${esc(j.role)}</h3><span class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>` : esc(j.company)}</span><div class="tl-more"><div>
+      ${(j.points || []).length ? `<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="meta">Details coming soon.</p>`}
+      ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div></div></div>`).join("")}</div></section>
 
   <section id="contact" class="wrap">${head("Hiring a game or level designer? Email me.", "Contact")}
     <div class="contact-grid"><div><p class="intro">I'm open to game design and level design roles right now. Write to me today and I will reply fast.</p>
@@ -160,6 +174,7 @@ function home() {
       <textarea name="message" rows="5" placeholder="Your message" aria-label="Your message" required></textarea>
       <button class="btn primary" type="submit">Send it now ${ic("arrow-up-right")}</button><p id="cf-note" class="meta" role="status"></p></form></div></section>`;
   wireEmbeds();
+  magnet();
   const cp = $("#copy"); cp.onclick = async () => {
     try { await navigator.clipboard.writeText(P.email); cp.innerHTML = `Copied ${ic("check")}`; } catch (e) { cp.textContent = "Select the address above"; }
     setTimeout(() => cp.innerHTML = `Copy email ${ic("copy")}`, 1800);
