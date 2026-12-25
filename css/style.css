@@ -112,9 +112,10 @@ nav a,.dd-btn{transition:color .2s}nav a:hover{color:var(--text)}nav a:last-chil
 .tl-date{font-size:var(--t-xs);color:var(--dim);padding-top:3px;font-feature-settings:"zero" 1}
 .tl-body{padding-left:2.8rem}.tl-body h3{font-size:1.35rem;margin-bottom:.35rem;letter-spacing:-.02em}.tl-body a:hover{text-decoration:underline}.tl-body ul{padding-left:1.1rem;margin-top:.8rem}
 .tl-body{transition:transform .25s var(--ease)}
-@media(hover:hover) and (pointer:fine) and (min-width:901px){.tl-item:hover .tl-more,.tl-item:focus-within .tl-more{grid-template-rows:1fr;visibility:visible}}
-.tl-more{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s var(--ease),visibility .35s}.tl-more>div{overflow:hidden;min-height:0}
-.tl-item{cursor:pointer}.tl-item.open .tl-more{grid-template-rows:1fr;visibility:visible}
+@media(hover:hover) and (pointer:fine) and (min-width:901px){.tl-item:hover .tl-more,.tl-item:focus-within .tl-more{display:block}}
+.tl-more{display:none}.tl-item{cursor:pointer;-webkit-tap-highlight-color:transparent}.tl-item.open .tl-more{display:block}
+.tl-item.open h3,.tl-item.open .tl-date,.tl-item.open .tl-body>.meta,.tl-item.open li::marker{color:var(--acc)}
+.timeline .tl-item.open::before{background:var(--acc);border-color:var(--acc)}
 .tl-hint{display:block;background:none;border:0;padding:.5rem 0;color:var(--acc);font-size:var(--t-xs);cursor:pointer}.tl-hint::after{content:"Tap for details +"}.open .tl-hint::after{content:"Hide details −"}
 @media(hover:hover) and (pointer:fine) and (min-width:901px){.tl-hint{display:none}.tl-item{cursor:default}}
 .tl-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:var(--s2)}.tl-tags span{font-size:var(--t-xs);background:var(--raise);padding:.25rem .65rem;color:var(--body)}

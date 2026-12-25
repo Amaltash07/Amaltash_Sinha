@@ -110,13 +110,22 @@ function reveal() {
   document.querySelectorAll("main section:not(.hero)").forEach(s => { s.classList.add("reveal"); io.observe(s); });
 }
 
+/* tap or click an experience: opens it, turns it green, and buzzes where the device supports it */
+document.addEventListener("click", e => {
+  const item = e.target.closest(".tl-item");
+  if (!item || e.target.closest("a")) return;
+  const open = !item.classList.contains("open");
+  document.querySelectorAll(".tl-item").forEach(i => {
+    const on = open && i === item;
+    i.classList.toggle("open", on);
+    i.querySelector(".tl-hint").setAttribute("aria-expanded", on);
+  });
+  if (!open) item.blur();
+  if (navigator.vibrate) navigator.vibrate(30);
+});
+
 /* experience entries lean toward the pointer (mouse only) */
 function magnet() {
-  /* phones and touch screens: tap an entry to open or close it */
-  document.querySelectorAll(".tl-item").forEach(item => item.onclick = e => {
-    if (e.target.closest("a")) return;
-    item.querySelector(".tl-hint").setAttribute("aria-expanded", item.classList.toggle("open"));
-  });
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches || innerWidth < 901 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.querySelectorAll(".tl-item").forEach(item => {
     const body = item.querySelector(".tl-body");
