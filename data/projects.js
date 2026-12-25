@@ -3,7 +3,7 @@
  layout: "gallery" (screenshot-led) | "story" (big image + text sections) | "docs" (documentation-led)
  Try each on the sample projects and keep the one you like.
  images: put files in assets/images/ and list them: ["assets/images/ruins-1.jpg"]
- kind: "Professional" | "Team" | "Game Jam" | "Personal"                                  */
+ kind: "Professional" | "Team" | "Game Jam Project" | "Personal"                                  */
 window.PROJECTS = [
   { group: "steam", home: "released", id: "multiverse-legends", title: "Multiverse Legends", year: "In development", kind: "Steam",
     roles: ["Game Designer", "Level Designer"], engine: "Unreal Engine", team: "Around 7", duration: "Ongoing",
@@ -42,22 +42,22 @@ window.PROJECTS = [
     mechanics: ["Change the player's movement", "Jump at the right time to avoid the zombies"],
     problem: "", solution: "", learned: "",
     images: [], video: "", docs: [], links: [{label:"Play on itch.io",url:"https://droanzer.itch.io/curb"}] },
-  { group: "major", home: "personal", id: "undefined-realm", title: "Undefined Realm", year: "2023", kind: "Game Jam",
+  { group: "major", home: "personal", id: "undefined-realm", title: "Undefined Realm", year: "2023", kind: "Game Jam Project",
     roles: ["Game Designer","Level Designer"], engine: "Add engine", team: "Add team size", duration: "Add duration",
     layout: "gallery", cover: "assets/images/undefined real-cover",
     summary: "You are thrown into a realm where the rules work differently, and you must work out how to escape it. Made for a 2023 game jam.",
     mechanics: ["Every level introduces a new ability", "Objective: escape the current world"],
     problem: "", solution: "", learned: "",
     images: [], video: "", docs: [], links: [{label:"Play on itch.io",url:"https://droanzer.itch.io/undefined-realm"}] },
-  { group: "major", home: "personal", id: "psycho-dude", title: "Psycho Dude", year: "2024", kind: "Game Jam",
+  { group: "major", home: "personal", id: "psycho-dude", title: "Psycho Dude", year: "2024", kind: "Game Jam Project",
     roles: ["Game Designer","Level Designer"], engine: "Add engine", team: "Add team size", duration: "Add duration",
     layout: "gallery", cover: "assets/images/psycho dude-cover",
-    summary: "Psycho Dude follows a man who is kept as a test subject in a military base.",
-    description: "Psycho Dude follows a man who is kept as a test subject in a military base. The game's theme is evolving ability, and it shows the evolution of the mind as the story unfolds. Read the in-game text to understand the context of the game.",
+    summary: "A man held as a test subject in a military base, with abilities that keep evolving.",
+    description: "Psycho Dude follows the story of Dude, a man held as a test subject in a military base. Built around the theme of evolving ability, the game charts the evolution of his mind as the story unfolds. Read the in-game text to discover the full context behind his journey.",
     mechanics: [],
     problem: "", solution: "", learned: "",
     images: [], video: "", docs: [], links: [{label:"View on itch.io",url:"https://droanzer.itch.io/psychodude"}] },
-  { group: "major", home: "personal", id: "soul-bound-odyssey", title: "Soul Bound Odyssey", year: "2024", kind: "Game Jam",
+  { group: "major", home: "personal", id: "soul-bound-odyssey", title: "Soulbound Odyssey", year: "2024", kind: "Game Jam Project",
     roles: ["Game Designer","Level Designer"], engine: "Add engine", team: "Add team size", duration: "Add duration",
     layout: "gallery", cover: "assets/images/soul bound odyssy-cover",
     summary: "Soulbound Odyssey is an immersive action-adventure game that takes players on an emotional journey through captivating landscapes and challenging quests.",
@@ -86,9 +86,9 @@ window.PROJECTS = [
     mechanics: [],
     problem: "", solution: "", learned: "",
     images: [], video: "", docs: [], links: [] },
-  { group: "major", home: "personal", id: "the-last-hue", title: "The Last Hue", year: "2025", kind: "Game Jam",
+  { group: "major", home: "personal", id: "the-last-hue", title: "The Last Hue", year: "2025", kind: "Game Jam Project",
     roles: ["Game Designer","Narrative Designer"], engine: "Add engine", team: "Add team size", duration: "Add duration",
-    layout: "gallery", cover: "",
+    layout: "gallery", cover: "assets/images/lasthue-cover",
     summary: "A game jam project where I worked as the game designer and narrative designer.",
     mechanics: [], world: "",
     problem: "", solution: "", learned: "",
