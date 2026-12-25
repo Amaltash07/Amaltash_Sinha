@@ -12,7 +12,7 @@ window.PROJECTS = [
     mechanics: [], world: "",
     points: ["-Designed the world of the game, built on Indian mythology.", "- Designed our main character, Hanumanta.", "-Designed the quests that move the player through the world.", "-Handled the level design for the whole game.", "- Built the puzzles placed inside the levels."],
     problem: "", solution: "I worked on the design of the world and our main character, and handled the level design for the whole game. I also spent time building the quests and puzzles inside the levels.", learned: "",
-    images: [], video: "", docs: [], links: [{label:"View on Steam",url:"https://store.steampowered.com/app/5359700/Multiverse_Legends_Kalpavriksha_Chapter_1/"}] },
+    cover: "D:\Resume\Portfolio\game_design_portfolio_github_pages\GameDesign_Portfolio\assets\images\multiverser legends-cover", video: "", docs: [], links: [{label:"View on Steam",url:"https://store.steampowered.com/app/5359700/Multiverse_Legends_Kalpavriksha_Chapter_1/"}] },
   { group: "steam", home: "released", id: "stack-out", title: "Stack Out", year: "In development", kind: "Steam \u00b7 Early beta",
     roles: ["Game Designer","Level Designer"], engine: "Unreal Engine", team: "Add team size", duration: "Ongoing (early beta test)",
     layout: "gallery", cover: "",
