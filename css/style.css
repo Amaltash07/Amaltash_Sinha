@@ -80,6 +80,8 @@ nav a,.dd-btn{transition:color .2s}nav a:hover{color:var(--text)}nav a:last-chil
  linear-gradient(hsl(var(--h) 8% 14%) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,hsl(var(--h) 8% 14%) 1px,transparent 1px) 0 0/28px 28px,var(--bg)}
 .thumb.err{display:none}.thumb img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s var(--ease)}.thumb img.ld{opacity:1}
 .ph{font-size:var(--t-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);background:var(--raise);padding:.5rem .9rem;text-align:center;max-width:80%}
+.gcard .thumb img,.banner img{object-fit:contain}
+.banner{aspect-ratio:21/9;margin:var(--s3) 0;box-shadow:var(--sh-1)}
 .card .body{display:flex;flex-direction:column;gap:var(--s2);flex:1;padding:var(--s3) var(--s3) var(--s4)}
 .gcard h3{font-size:1.7rem}.gcard h3 a:hover{text-decoration:underline}.grid.c3 .gcard h3{font-size:1.35rem}
 .gfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2) var(--s3)}.gfacts dt{font:500 var(--t-xs) var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}

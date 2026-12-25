@@ -8,7 +8,14 @@ const PAGE = document.body.dataset.page;
 const ICONS = { "arrow-right": "M5 12h14M13 6l6 6-6 6", "arrow-down": "M12 5v14M6 13l6 6 6-6", "arrow-up": "M12 19V5M6 11l6-6 6 6", "arrow-up-right": "M7 17L17 7M8 7h9v9",
   download: "M12 4v11M7 10l5 5 5-5M5 20h14", chevron: "M6 9l6 6 6-6", copy: "M9 9h11v11H9zM5 15V4h11", check: "M5 12.5l4.5 4.5L19 7" };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
-const img = (src, alt) => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onload="this.classList.add('ld')" onerror="this.closest('.thumb')&&this.closest('.thumb').classList.add('err')">` : "";
+/* Images: paths may contain spaces, and the file extension is optional. Without one, the site tries .jpg, .png, .webp, then .jpeg. */
+const EXTS = ["jpg", "png", "webp", "jpeg"], hasExt = s => /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(s);
+window.imgFallback = el => {
+  const b = el.dataset.base, i = +el.dataset.i + 1;
+  if (b && i < EXTS.length) { el.dataset.i = i; el.src = encodeURI(`${b}.${EXTS[i]}`); }
+  else if (el.closest(".thumb")) el.closest(".thumb").classList.add("err");
+};
+const img = (src, alt) => !src ? "" : `<img src="${esc(encodeURI(hasExt(src) ? src : `${src}.${EXTS[0]}`))}"${hasExt(src) ? "" : ` data-base="${esc(src)}" data-i="0"`} alt="${esc(alt)}" loading="lazy" onload="this.classList.add('ld')" onerror="window.imgFallback(this)">`;
 const gdoc = d => d.url ? { view: d.url, pdf: d.url, embed: "" } : d.docId ? { view: `https://docs.google.com/document/d/${d.docId}/edit`, embed: `https://docs.google.com/document/d/${d.docId}/preview`, pdf: `https://docs.google.com/document/d/${d.docId}/export?format=pdf` } : null;
 const storeOf = p => (p.links || []).find(l => l.url);
 const real = v => v && !String(v).startsWith("Add");           // hides "Add ..." placeholders on the public site
@@ -183,13 +190,14 @@ function project() {
     head: `<div class="p-hero wrap"><span class="tag">${esc(p.kind)} · ${esc(p.year)}</span><h1>${esc(p.title)}</h1><p class="intro">${esc(p.summary)}</p>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div class="actions">${(p.links || []).filter(l => l.url).map((l, i) => `<a class="btn${i === 0 ? " primary lg" : ""}" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} ${ic("arrow-up-right")}</a>`).join("")}</div></div>`,
+    cover: (p.cover || imgs[0]) ? `<div class="thumb banner">${img(p.cover || imgs[0], p.title)}</div>` : "",
     video: p.video ? `<iframe class="video" src="${esc(p.video)}" title="${esc(p.title)} video" allowfullscreen></iframe>` : "",
     text: `<div class="prose">${(p.points || []).length ? `<h3>What I did</h3><ul>${p.points.map(pointLI).join("")}</ul>` : ""}${(p.mechanics || []).length ? `<h3>Core mechanics</h3><ul>${p.mechanics.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${[["The world", p.world], ["The problem", p.problem], ["What I built", p.solution], ["What I learned", p.learned]].filter(x => x[1]).map(([t, v]) => `<h3>${t}</h3><p>${esc(v)}</p>`).join("")}</div>`,
     gallery: imgs.length ? `<div class="shots">${imgs.map(shot).join("")}</div>` : "",
     story: imgs.map((s, i) => `<div class="story-block">${shot(s, i)}<div class="prose"><h3>${["The problem", "The solution", "What I learned"][i % 3]}</h3><p>${esc([p.problem, p.solution, p.learned][i % 3])}</p></div></div>`).join(""),
     docs: pd.length ? `<div class="sec-head"><h2>Design documents</h2></div>${pd.map(docRow).join("")}` : ""
   };
-  const order = { gallery: ["video", "gallery", "text", "docs"], story: imgs.length ? ["video", "story", "docs"] : ["video", "text", "docs"], docs: ["text", "docs", "gallery", "video"] }[p.layout] || ["gallery", "text"];
+  const order = { gallery: ["cover", "video", "gallery", "text", "docs"], story: imgs.length ? ["cover", "video", "story", "docs"] : ["cover", "video", "text", "docs"], docs: ["cover", "text", "docs", "gallery", "video"] }[p.layout] || ["cover", "gallery", "text"];
   $("#app").innerHTML = parts.head + `<div class="wrap project-body">${order.map(k => parts[k]).join("")}<p class="more"><a class="btn" href="index.html#projects">Back to projects ${ic("arrow-right")}</a></p></div>`;
   wireEmbeds();
 }
