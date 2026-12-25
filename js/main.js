@@ -112,6 +112,11 @@ function reveal() {
 
 /* experience entries lean toward the pointer (mouse only) */
 function magnet() {
+  /* phones and touch screens: tap an entry to open or close it */
+  document.querySelectorAll(".tl-item").forEach(item => item.onclick = e => {
+    if (e.target.closest("a")) return;
+    item.querySelector(".tl-hint").setAttribute("aria-expanded", item.classList.toggle("open"));
+  });
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches || innerWidth < 901 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.querySelectorAll(".tl-item").forEach(item => {
     const body = item.querySelector(".tl-body");
@@ -160,7 +165,7 @@ function home() {
 
   <section id="experience" class="wrap">${head("Work experience", "Newest first")}
     <div class="timeline">${EXPERIENCE.map(j => `<div class="tl-item" tabindex="0"><div class="tl-date">${esc(j.dates)}</div><div class="tl-body">
-      <h3>${esc(j.role)}</h3><span class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>` : esc(j.company)}</span><div class="tl-more"><div>
+      <h3>${esc(j.role)}</h3><span class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>` : esc(j.company)}</span><button type="button" class="tl-hint meta" aria-expanded="false"></button><div class="tl-more"><div>
       ${(j.points || []).length ? `<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="meta">Details coming soon.</p>`}
       ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div></div></div>`).join("")}</div></section>
 
