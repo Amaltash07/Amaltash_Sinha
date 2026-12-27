@@ -112,8 +112,9 @@ nav a,.dd-btn{transition:color .2s}nav a:hover{color:var(--text)}nav a:last-chil
 .tl-date{font-size:var(--t-xs);color:var(--dim);padding-top:3px;font-feature-settings:"zero" 1}
 .tl-body{padding-left:2.8rem}.tl-body h3{font-size:1.35rem;margin-bottom:.35rem;letter-spacing:-.02em}.tl-body a:hover{text-decoration:underline}.tl-body ul{padding-left:1.1rem;margin-top:.8rem}
 .tl-body{transition:transform .25s var(--ease)}
-@media(hover:hover) and (pointer:fine) and (min-width:901px){.tl-item:hover .tl-more,.tl-item:focus-within .tl-more{display:block}}
-.tl-more{display:none}.tl-item{cursor:pointer;-webkit-tap-highlight-color:transparent}.tl-item.open .tl-more{display:block}
+@media(hover:hover) and (pointer:fine) and (min-width:901px){.tl-item:hover .tl-more,.tl-item:focus-within .tl-more{grid-template-rows:1fr;visibility:visible;opacity:1;transform:none}}
+.tl-more{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transform:translateY(-6px);transition:grid-template-rows .5s var(--ease),opacity .35s var(--ease),transform .5s var(--ease),visibility .5s}
+.tl-more>div{overflow:hidden;min-height:0}.tl-item{cursor:pointer;-webkit-tap-highlight-color:transparent}.tl-item.open .tl-more{grid-template-rows:1fr;visibility:visible;opacity:1;transform:none}
 .tl-item.open h3,.tl-item.open .tl-date,.tl-item.open .tl-body>.meta,.tl-item.open li::marker{color:var(--acc)}
 .timeline .tl-item.open::before{background:var(--acc);border-color:var(--acc)}
 .tl-hint{display:block;background:none;border:0;padding:.5rem 0;color:var(--acc);font-size:var(--t-xs);cursor:pointer}.tl-hint::after{content:"Tap for details +"}.open .tl-hint::after{content:"Hide details −"}
@@ -159,3 +160,5 @@ form{display:grid;gap:.8rem}input,textarea{background:var(--raise);border:0;colo
 @media(max-width:760px){.peek-box{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.peek,.peek-text,.peek-shots img{transition:none}}
 .peek-btn{display:block;background:none;border:0;padding:.6rem 0 0;color:var(--acc);cursor:pointer}
+.tl-item h3,.tl-date,.tl-body>.meta,.timeline .tl-item::before{transition:color .3s,background-color .3s,border-color .3s}
+@media(prefers-reduced-motion:reduce){.tl-more{transition:none}}
