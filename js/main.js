@@ -35,7 +35,7 @@ function shell() {
     <button class="menu-btn" aria-expanded="false">Menu</button>
     <nav aria-label="Main"><a href="${home}#projects">Projects</a>
       <div class="dd"><button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true">Portfolio ${ic("chevron")}</button>
-        <div class="dd-menu"><a href="games.html">Games</a><a href="${home}#documents">GDD / LDD</a></div></div>
+        <div class="dd-menu"><a href="games.html">Games</a><a href="documents.html">GDD / LDD</a></div></div>
       <a href="${home}#about">About</a><a href="${home}#experience">Experience</a><a href="${home}#contact">Contact</a></nav></div></header>`;
   $("#footer").outerHTML = `<footer class="footer wrap"><span>${esc(P.name)}, ${esc(P.title)}</span><a href="#top">Back to top ${ic("arrow-up")}</a></footer>`;
   const b = $(".menu-btn"), n = $("nav"), dd = $(".dd"), db = $(".dd-btn");
@@ -64,9 +64,9 @@ const projGroup = (title, ps, cols, empty, full = true) => `<div class="group"><
 
 function docRow(d) {
   const g = gdoc(d);
-  return `<div class="doc-slot"><div class="doc"><div><span class="tag">${esc(d.type)}</span> <span class="status${d.status === "Complete" ? " ok" : ""}">${esc(d.status)}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(d.desc)}</span></div>
+  return `<div class="doc-slot"><div class="doc"><div><span class="tag">${esc(d.type)}</span> <span class="status${d.status === "Complete" ? " ok" : ""}">${esc(d.status)}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(d.desc)}</span>${d.images ? `<button type="button" class="peek-btn meta" aria-expanded="false">Preview images</button>` : ""}</div>
     <div class="btns">${g ? (g.embed ? `<button class="btn" data-embed="${esc(g.embed)}">Read now</button><a class="btn" href="${g.pdf}">Download PDF ${ic("download")}</a>` : "") +
-    `<a class="btn" href="${g.view}" target="_blank" rel="noreferrer">${g.embed ? "Open" : "Open PDF"} ${ic("arrow-up-right")}</a>` : `<span class="meta">Coming soon</span>`}</div></div></div>`;
+    `<a class="btn" href="${g.view}" target="_blank" rel="noreferrer">${g.embed ? "Open" : "Open PDF"} ${ic("arrow-up-right")}</a>` : `<span class="meta">Coming soon</span>`}</div></div>${d.images ? `<div class="peek">${d.images.map((s, i) => `<img src="${esc(s)}" alt="${esc(d.title)}, image ${i + 1}" loading="lazy"${i ? "" : ' class="on"'}>`).join("")}</div>` : ""}</div>`;
 }
 function wireEmbeds(root = document) {
   root.querySelectorAll("[data-embed]").forEach(b => b.onclick = () => {
@@ -158,9 +158,6 @@ function home() {
     ${projGroup("Personal projects", onHome("personal"), 3, "Personal projects are on the way.", false)}
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
 
-  <section id="documents" class="wrap">${head("Design documents: GDDs, LDDs, and game breakdowns", "Read here or download")}
-    ${DOC_GROUPS.map(([t, type, note]) => { const ds = DOCUMENTS.filter(d => d.type === type); return `<div class="group"><h3 class="group-title">${t}</h3>${ds.length ? ds.map(docRow).join("") : `<p class="meta">${note}</p>`}</div>`; }).join("")}</section>
-
   <section id="about" class="wrap">${head("A game designer focused on feel and mechanics", "About")}<div class="about">
     <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
       ${P.education.map(e => `<div class="edu"><span class="label">Education</span><b>${esc(e.degree)}</b><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></div>`).join("")}</div>
@@ -229,7 +226,37 @@ function project() {
   };
   const order = { gallery: ["cover", "video", "gallery", "text", "docs"], story: imgs.length ? ["cover", "video", "story", "docs"] : ["cover", "video", "text", "docs"], docs: ["cover", "text", "docs", "gallery", "video"] }[p.layout] || ["cover", "gallery", "text"];
   $("#app").innerHTML = parts.head + `<div class="wrap project-body">${order.map(k => parts[k]).join("")}<p class="more"><a class="btn" href="index.html#projects">Back to projects ${ic("arrow-right")}</a></p></div>`;
+  wireEmbeds(); wirePeeks();
+}
+
+/* ---------- image previews on documents: hover with a mouse, or tap "Preview images" ---------- */
+function wirePeeks() {
+  document.querySelectorAll(".peek").forEach(peek => {
+    const slot = peek.closest(".doc-slot"), btn = slot.querySelector(".peek-btn"), shots = peek.children;
+    let timer, n = 0;
+    const show = open => {
+      slot.classList.toggle("peeking", open);
+      btn.setAttribute("aria-expanded", open);
+      btn.textContent = open ? "Hide images" : "Preview images";
+      clearInterval(timer);
+      if (open) timer = setInterval(() => {
+        shots[n].classList.remove("on");
+        n = (n + 1) % shots.length;
+        shots[n].classList.add("on");
+      }, 2000);
+    };
+    slot.onpointerenter = e => { if (e.pointerType === "mouse") show(true); };
+    slot.onpointerleave = e => { if (e.pointerType === "mouse") show(false); };
+    btn.onclick = () => show(!slot.classList.contains("peeking"));
+  });
+}
+
+/* ---------- DOCUMENTS PAGE ---------- */
+function documents() {
+  $("#app").innerHTML = `<section id="documents" class="wrap">${head("Design documents: GDDs, LDDs, and game breakdowns", "Read here or download")}
+    ${DOC_GROUPS.map(([t, type, note]) => { const ds = DOCUMENTS.filter(d => d.type === type); return `<div class="group"><h3 class="group-title">${t}</h3>${ds.length ? ds.map(docRow).join("") : `<p class="meta">${note}</p>`}</div>`; }).join("")}</section>`;
   wireEmbeds();
+  wirePeeks();
 }
 
 /* ---------- GAMES PAGE ---------- */
@@ -243,7 +270,7 @@ function games() {
 
 try {
   shell();
-  ({ home, project, games })[PAGE]();
+  ({ home, project, games, documents })[PAGE]();
   reveal();
 } catch (err) {
   console.error(err);
