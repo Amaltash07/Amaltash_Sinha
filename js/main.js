@@ -62,11 +62,18 @@ const gameCard = (p, full = true) => {          // full=false: compact card for 
 const byYear = ps => ps.slice().sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0));   // newest first
 const projGroup = (title, ps, cols, empty, full = true) => `<div class="group"><h3 class="group-title">${title}</h3>${ps.length ? `<div class="grid c${cols}">${byYear(ps).map(p => gameCard(p, full)).join("")}</div>` : `<p class="meta">${empty}</p>`}</div>`;
 
+function peekHtml(d, g) {
+  const s = d.showcase;
+  return `<div class="peek"><div class="peek-clip"><div class="peek-box">
+    <div class="peek-shots">${d.images.map((src, i) => `<img src="${esc(src)}" alt="${esc(d.title)}, image ${i + 1}" loading="lazy"${i ? "" : ' class="on"'}>`).join("")}</div>
+    ${s ? `<div class="peek-text"><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p><p class="meta">Inspired by: ${esc(s.inspired)}</p><h5>Breakdown &amp; Study</h5>${g ? `<a class="btn" href="${g.view}" target="_blank" rel="noreferrer">Read the document ${ic("arrow-up-right")}</a>` : ""}</div>` : ""}
+  </div></div></div>`;
+}
 function docRow(d) {
   const g = gdoc(d);
-  return `<div class="doc-slot"><div class="doc"><div><span class="tag">${esc(d.type)}</span> <span class="status${d.status === "Complete" ? " ok" : ""}">${esc(d.status)}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(d.desc)}</span>${d.images ? `<button type="button" class="peek-btn meta" aria-expanded="false">Preview images</button>` : ""}</div>
+  return `<div class="doc-slot"><div class="doc"><div><span class="tag">${esc(d.type)}</span> <span class="status${d.status === "Complete" ? " ok" : ""}">${esc(d.status)}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(d.desc)}</span>${d.images ? `<button type="button" class="peek-btn meta" aria-expanded="false">Preview project</button>` : ""}</div>
     <div class="btns">${g ? (g.embed ? `<button class="btn" data-embed="${esc(g.embed)}">Read now</button><a class="btn" href="${g.pdf}">Download PDF ${ic("download")}</a>` : "") +
-    `<a class="btn" href="${g.view}" target="_blank" rel="noreferrer">${g.embed ? "Open" : "Open PDF"} ${ic("arrow-up-right")}</a>` : `<span class="meta">Coming soon</span>`}</div></div>${d.images ? `<div class="peek">${d.images.map((s, i) => `<img src="${esc(s)}" alt="${esc(d.title)}, image ${i + 1}" loading="lazy"${i ? "" : ' class="on"'}>`).join("")}</div>` : ""}</div>`;
+    `<a class="btn" href="${g.view}" target="_blank" rel="noreferrer">${g.embed ? "Open" : "Open PDF"} ${ic("arrow-up-right")}</a>` : `<span class="meta">Coming soon</span>`}</div></div>${d.images ? peekHtml(d, g) : ""}</div>`;
 }
 function wireEmbeds(root = document) {
   root.querySelectorAll("[data-embed]").forEach(b => b.onclick = () => {
@@ -232,12 +239,12 @@ function project() {
 /* ---------- image previews on documents: hover with a mouse, or tap "Preview images" ---------- */
 function wirePeeks() {
   document.querySelectorAll(".peek").forEach(peek => {
-    const slot = peek.closest(".doc-slot"), btn = slot.querySelector(".peek-btn"), shots = peek.children;
+    const slot = peek.closest(".doc-slot"), btn = slot.querySelector(".peek-btn"), shots = peek.querySelectorAll("img");
     let timer, n = 0;
     const show = open => {
       slot.classList.toggle("peeking", open);
       btn.setAttribute("aria-expanded", open);
-      btn.textContent = open ? "Hide images" : "Preview images";
+      btn.textContent = open ? "Hide project" : "Preview project";
       clearInterval(timer);
       if (open) timer = setInterval(() => {
         shots[n].classList.remove("on");
