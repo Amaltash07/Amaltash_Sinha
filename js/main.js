@@ -161,7 +161,7 @@ function home() {
   <section class="wrap" aria-label="At a glance"><dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl></section>
 
   <section id="projects" class="wrap">${head("Games and personal projects", "Selected work")}
-    <div class="reel"><div class="reel-track">${byYear([...onHome("released"), ...onHome("personal")]).map(p => gameCard(p, false)).join("")}</div></div>
+    <div class="reel-wrap"><button type="button" class="reel-btn prev" aria-label="Previous project">${ic("arrow-right")}</button><div class="reel"><div class="reel-track">${byYear([...onHome("released"), ...onHome("personal")]).map(p => gameCard(p, false)).join("")}</div></div><button type="button" class="reel-btn next" aria-label="Next project">${ic("arrow-right")}</button></div>
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
 
   <section id="experience" class="wrap">${head("Work experience", "Newest first")}
@@ -212,37 +212,34 @@ function home() {
   };
 }
 
-/* ---------- home page project reel ---------- */
+/* ---------- home page project reel: moves only when the visitor clicks an arrow or swipes ---------- */
 function reel() {
-  const box = $(".reel"), track = $(".reel-track");
-  if (!box || !track.children.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // swipe or scroll only
-  const cards = [...track.children];
-  cards.forEach(c => {                                  // a second set makes the loop seamless
-    const copy = c.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    copy.querySelectorAll("a").forEach(a => a.tabIndex = -1);
-    track.append(copy);
-  });
-  let pos = 0, last, hover = false, focus = false, touching = false, wait = 0;
-  box.onpointerenter = e => { if (e.pointerType === "mouse") hover = true; };
-  box.onpointerleave = e => { if (e.pointerType === "mouse") hover = false; };
-  box.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) focus = true; });
-  box.addEventListener("focusout", () => focus = false);
-  const rest = () => wait = performance.now() + 4000;   // time to pick a card after a swipe
-  box.addEventListener("touchstart", () => { touching = true; }, { passive: true });
-  ["touchend", "touchcancel"].forEach(t => box.addEventListener(t, () => { touching = false; rest(); }, { passive: true }));
-  box.addEventListener("wheel", rest, { passive: true });
-  const step = now => {
-    const dt = Math.min(now - (last || now), 50); last = now;
-    const loop = track.children[cards.length].offsetLeft - cards[0].offsetLeft;
-    if (hover || focus || touching || now < wait) pos = box.scrollLeft;
-    else {
-      pos = (pos + dt * .04) % loop;                    // 40px per second
-      box.scrollLeft = pos;
-    }
-    requestAnimationFrame(step);
+  const box = $(".reel"), [prev, next] = document.querySelectorAll(".reel-btn");
+  if (!box) return;
+  const cards = box.querySelectorAll(".gcard");
+  let target = null, idle;
+  const max = () => box.scrollWidth - box.clientWidth;
+  const update = () => {
+    const x = target ?? box.scrollLeft;
+    prev.disabled = x <= 2;
+    next.disabled = x >= max() - 2;
   };
-  requestAnimationFrame(step);
+  const move = dir => {
+    const step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : box.clientWidth;
+    const n = (target ?? box.scrollLeft) / step;
+    const i = dir > 0 ? Math.floor(n + .05) + 1 : Math.ceil(n - .05) - 1;
+    target = Math.max(0, Math.min(max(), i * step));
+    box.scrollTo({ left: target, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    update();
+  };
+  prev.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  box.addEventListener("scroll", () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => { target = null; update(); }, 120);
+  }, { passive: true });
+  addEventListener("resize", () => { target = null; update(); });
+  update();
 }
 
 /* ---------- PROJECT PAGE (project.html?id=...) ---------- */
