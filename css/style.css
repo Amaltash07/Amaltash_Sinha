@@ -171,3 +171,15 @@ html.curtain-closed::before,html.curtain-closed::after{transform:none;visibility
 @media(prefers-reduced-motion:reduce){
 html::before,html::after{transform:none!important;opacity:0;transition:opacity .18s,visibility 0s .18s!important}
 html.curtain-closed::before,html.curtain-closed::after{opacity:1;transition:opacity .18s!important}}
+
+/* ---------- home project reel ---------- */
+.reel{overflow-x:auto;scrollbar-width:none;padding:6px 0 var(--s3)}.reel::-webkit-scrollbar{display:none}
+.reel-track{display:flex;gap:var(--s3);width:100%}
+.reel .gcard{flex:0 0 calc((100% - 2 * var(--s3)) / 3)}.reel .gcard h3{font-size:1.35rem}
+@media(max-width:700px){.reel .gcard{flex-basis:85%}}
+
+/* ---------- side quest list, laid out like work experience ---------- */
+.sq-item{display:grid;grid-template-columns:180px minmax(0,1fr);position:relative;padding-bottom:var(--s4)}
+.sq-item::before{content:"";position:absolute;left:195px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--dim)}
+.sq-item .tl-body p{font-size:var(--t-sm)}
+@media(max-width:700px){.sq-item{grid-template-columns:minmax(0,1fr)}.sq-item::before{left:0}}

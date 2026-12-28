@@ -154,33 +154,32 @@ function home() {
     <p class="label"><i class="dot"></i>${esc(P.subtitle)}</p>
     <h1>${accent(P.headline || "I design game feel, mechanics, and levels.")}</h1>
     <p class="intro">${esc(P.intro)}</p>
-    <div class="actions"><a class="btn primary lg" href="mailto:${esc(P.email)}?subject=Role%20enquiry">Email me now ${ic("arrow-up-right")}</a><a class="btn ghost" href="#projects">See the games ${ic("arrow-down")}</a></div>
+    <div class="actions"><a class="btn primary lg" href="assets/Amaltash%20Sinha_GameDesigner_Resume_.pdf" download>Download Resume ${ic("download")}</a><a class="btn ghost" href="#projects">See the games ${ic("arrow-down")}</a></div>
     <div class="hero-meta"><div><span class="label">Focus</span>${esc(P.focus)}</div><div><span class="label">Tools</span>${esc(P.tools)}</div></div>
   </div><figure class="hero-art">${P.heroImage ? `<img src="${esc(P.heroImage)}" alt="Featured level">` : BLUEPRINT}</figure></section>
 
   <section class="wrap" aria-label="At a glance"><dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl></section>
 
   <section id="projects" class="wrap">${head("Games and personal projects", "Selected work")}
-    ${projGroup("Released / In development", onHome("released"), 2, "Released titles are on the way.", false)}
-    ${projGroup("Personal projects", onHome("personal"), 3, "Personal projects are on the way.", false)}
+    <div class="reel"><div class="reel-track">${byYear([...onHome("released"), ...onHome("personal")]).map(p => gameCard(p, false)).join("")}</div></div>
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
-
-  <section id="about" class="wrap">${head("A game designer focused on feel and mechanics", "About")}<div class="about">
-    <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
-      ${P.education.map(e => `<div class="edu"><span class="label">Education</span><b>${esc(e.degree)}</b><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></div>`).join("")}</div>
-    <div>${P.skills.map(s => `<div class="skill-row"><span class="label">${esc(s.group)}</span><div>${s.items.map(([n, l]) => `<span class="chip">${esc(n)}${l ? ` <small>${esc(l)}</small>` : ""}</span>`).join("")}</div></div>`).join("")}</div></div></section>
-
-  <section id="sidequests" class="wrap">${head("Outside work: " + QUESTS.map(q => q.title).join(", "), "Off the clock")}
-    <div class="quests">${QUESTS.map((q, i) => `<div class="quest"><span class="label">Side quest 0${i + 1}</span><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p></div>`).join("")}</div></section>
-
-  <section id="process" class="wrap">${head("How I take a level from idea to playtest", "Process")}
-    <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>
 
   <section id="experience" class="wrap">${head("Work experience", "Newest first")}
     <div class="timeline">${EXPERIENCE.map(j => `<div class="tl-item" tabindex="0"><div class="tl-date">${esc(j.dates)}</div><div class="tl-body">
       <h3>${esc(j.role)}</h3><span class="meta">${j.link ? `<a href="${esc(j.link)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>` : esc(j.company)}</span><button type="button" class="tl-hint meta" aria-expanded="false"></button><div class="tl-more"><div>
       ${(j.points || []).length ? `<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="meta">Details coming soon.</p>`}
       ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div></div></div>`).join("")}</div></section>
+
+  <section id="about" class="wrap">${head("A game designer focused on feel and mechanics", "About")}<div class="about">
+    <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
+      ${P.education.map(e => `<div class="edu"><span class="label">Education</span><b>${esc(e.degree)}</b><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></div>`).join("")}</div>
+    <div>${P.skills.map(s => `<div class="skill-row"><span class="label">${esc(s.group)}</span><div>${s.items.map(([n, l]) => `<span class="chip">${esc(n)}${l ? ` <small>${esc(l)}</small>` : ""}</span>`).join("")}</div></div>`).join("")}</div></div></section>
+
+  <section id="sidequests" class="wrap">${head("Side Quest", "Off the clock")}
+    <div class="timeline">${QUESTS.map((q, i) => `<div class="sq-item"><div class="tl-date">Side quest 0${i + 1}</div><div class="tl-body"><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p></div></div>`).join("")}</div></section>
+
+  <section id="process" class="wrap">${head("How I take a level from idea to playtest", "Process")}
+    <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>
 
   <section id="contact" class="wrap">${head("Hiring a game or level designer? Email me.", "Contact")}
     <div class="contact-grid"><div><p class="intro">I'm open to game design and level design roles right now. Write to me today and I will reply fast.</p>
@@ -193,6 +192,7 @@ function home() {
       <button class="btn primary" type="submit">Send it now ${ic("arrow-up-right")}</button><p id="cf-note" class="meta" role="status"></p></form></div></section>`;
   wireEmbeds();
   magnet();
+  reel();
   const cp = $("#copy"); cp.onclick = async () => {
     try { await navigator.clipboard.writeText(P.email); cp.innerHTML = `Copied ${ic("check")}`; } catch (e) { cp.textContent = "Select the address above"; }
     setTimeout(() => cp.innerHTML = `Copy email ${ic("copy")}`, 1800);
@@ -210,6 +210,39 @@ function home() {
     } catch (err) { note.textContent = "Could not send. Please email me directly at " + P.email; }
     btn.disabled = false; btn.innerHTML = idle;
   };
+}
+
+/* ---------- home page project reel ---------- */
+function reel() {
+  const box = $(".reel"), track = $(".reel-track");
+  if (!box || !track.children.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // swipe or scroll only
+  const cards = [...track.children];
+  cards.forEach(c => {                                  // a second set makes the loop seamless
+    const copy = c.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("a").forEach(a => a.tabIndex = -1);
+    track.append(copy);
+  });
+  let pos = 0, last, hover = false, focus = false, touching = false, wait = 0;
+  box.onpointerenter = e => { if (e.pointerType === "mouse") hover = true; };
+  box.onpointerleave = e => { if (e.pointerType === "mouse") hover = false; };
+  box.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) focus = true; });
+  box.addEventListener("focusout", () => focus = false);
+  const rest = () => wait = performance.now() + 4000;   // time to pick a card after a swipe
+  box.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  ["touchend", "touchcancel"].forEach(t => box.addEventListener(t, () => { touching = false; rest(); }, { passive: true }));
+  box.addEventListener("wheel", rest, { passive: true });
+  const step = now => {
+    const dt = Math.min(now - (last || now), 50); last = now;
+    const loop = track.children[cards.length].offsetLeft - cards[0].offsetLeft;
+    if (hover || focus || touching || now < wait) pos = box.scrollLeft;
+    else {
+      pos = (pos + dt * .04) % loop;                    // 40px per second
+      box.scrollLeft = pos;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /* ---------- PROJECT PAGE (project.html?id=...) ---------- */
