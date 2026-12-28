@@ -161,7 +161,7 @@ function home() {
   <section class="wrap" aria-label="At a glance"><dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl></section>
 
   <section id="projects" class="wrap">${head("Games and personal projects", "Selected work")}
-    <div class="reel-wrap"><button type="button" class="reel-btn prev" aria-label="Previous project">${ic("arrow-right")}</button><div class="reel"><div class="reel-track">${byYear([...onHome("released"), ...onHome("personal")]).map(p => gameCard(p, false)).join("")}</div></div><button type="button" class="reel-btn next" aria-label="Next project">${ic("arrow-right")}</button></div>
+    <div class="reel-wrap"><button type="button" class="reel-btn prev" aria-label="Previous project">${ic("arrow-right")}</button><div class="reel"><div class="reel-track">${[...byYear([...onHome("released"), ...onHome("personal")])].sort((a, b) => (b.group === "steam") - (a.group === "steam")).map(p => gameCard(p, false)).join("")}</div></div><button type="button" class="reel-btn next" aria-label="Next project">${ic("arrow-right")}</button></div>
     <p class="more"><a class="btn" href="games.html">See all games and systems ${ic("arrow-right")}</a></p></section>
 
   <section id="experience" class="wrap">${head("Work experience", "Newest first")}
