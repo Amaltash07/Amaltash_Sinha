@@ -4,6 +4,7 @@
  Set the doc to "Anyone with the link can view". Leave docId "" for "coming soon".
  url = a direct PDF link (use this OR docId).  type: "GDD" | "LDD" | "Breakdown"      status: "Complete" | "In progress"              */
 window.DOCUMENTS = [
+  { id: "kalpavriksha-gdd", type: "GDD", title: "Multiverse Legends: Kalpavriksha, Game Design Document", status: "In progress", desc: "Third-person, story-driven action-adventure RPG with a mythological sci-fi setting.", url: "", docId: "1XTB3FUC8EaIpsA7Ow1LnAys6SE3-H_oFPPGTRGA-13U" },
   { id: "tag-gdd", type: "GDD", title: "T.A.G Game Design Document", status: "Complete", desc: "Core loop, chase and evade mechanics, and difficulty scaling.", url: "", docId: "1VhrD4w3CW37-fs9yA7AREE1iOguy73_YkNT0kSnQris" },
   { id: "wedding-gdd", type: "GDD", title: "Wedding of the Dragons Game Design Document", status: "Complete", desc: "Systems, narrative, and quest design.", url: "https://991a5f19-9184-46d4-889e-d1ac6784f200.filesusr.com/ugd/e393a4_b3541bce21f647c9804f40c47a86f3a0.pdf", docId: "" },
   { id: "halo-breakdown", type: "Breakdown", title: "HALO Breakdown", status: "Complete", desc: "A design analysis of Halo.", url: "https://991a5f19-9184-46d4-889e-d1ac6784f200.filesusr.com/ugd/e393a4_711b637b488f4dc69b95e473721a3b3c.pdf", docId: "" },
