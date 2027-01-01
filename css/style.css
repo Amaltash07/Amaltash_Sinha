@@ -190,3 +190,4 @@ html.curtain-closed::before,html.curtain-closed::after{opacity:1;transition:opac
 .reel-btn:hover:not(:disabled){background:var(--acc);color:var(--bg)}
 .reel-btn:disabled{opacity:.3;cursor:default}
 @media(max-width:1199px){.reel-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2)}.reel{flex:0 0 100%;order:-1}.reel-btn{position:static;transform:none;width:56px;height:44px}}
+.about .bio .hl{color:var(--acc);font-weight:700}

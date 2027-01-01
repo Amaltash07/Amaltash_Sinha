@@ -88,7 +88,7 @@ function wireEmbeds(root = document) {
 const DOC_GROUPS = [["Game breakdowns", "Breakdown", "No breakdowns yet."], ["Game design documents", "GDD", "No GDDs yet."], ["Level design documents", "LDD", "No level design documents yet."]];
 const QUESTS = (P.sideQuests && P.sideQuests.length) ? P.sideQuests : [
   { title: "Dungeon Master", text: "I run tabletop campaigns and write the stories behind the worlds my players explore." },
-  { title: "Football", text: "I play football. Reading space, timing, and teamwork on the pitch feeds how I think about movement and flow in a level." },
+  { title: "Football" },
   { title: "Storyteller", text: "I build characters, conflicts, and worlds, then let players discover them in their own order." }];
 const HOME_FALLBACK = { "multiverse-legends": "released", "stack-out": "released", "wedding-of-the-dragons": "personal", "tag": "personal", "undefined-realm": "personal", "psycho-dude": "personal", "soul-bound-odyssey": "personal", "the-last-hue": "personal" };
 const onHome = key => PROJECTS.filter(p => (p.home || HOME_FALLBACK[p.id]) === key);
@@ -171,12 +171,12 @@ function home() {
       ${(j.tags || []).length ? `<div class="tl-tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div></div></div>`).join("")}</div></section>
 
   <section id="about" class="wrap">${head("A game designer focused on feel and mechanics", "About")}<div class="about">
-    <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t)}</p>`).join("")}
+    <div class="bio"><blockquote class="pullquote"><p>“${esc(P.quote || P.tagline)}”</p></blockquote>${P.bio.map((t, i) => `<p class="${i ? "" : "lead"}">${esc(t).replace(/\*\*(.+?)\*\*/g, '<strong class="hl">$1</strong>')}</p>`).join("")}
       ${P.education.map(e => `<div class="edu"><span class="label">Education</span><b>${esc(e.degree)}</b><br><span class="meta">${esc(e.school)} ${esc(e.year)}</span></div>`).join("")}</div>
     <div>${P.skills.map(s => `<div class="skill-row"><span class="label">${esc(s.group)}</span><div>${s.items.map(([n, l]) => `<span class="chip">${esc(n)}${l ? ` <small>${esc(l)}</small>` : ""}</span>`).join("")}</div></div>`).join("")}</div></div></section>
 
   <section id="sidequests" class="wrap">${head("Side Quest", "Off the clock")}
-    <div class="timeline">${QUESTS.map((q, i) => `<div class="sq-item"><div class="tl-date">Side quest 0${i + 1}</div><div class="tl-body"><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p></div></div>`).join("")}</div></section>
+    <div class="timeline">${QUESTS.map((q, i) => `<div class="sq-item"><div class="tl-date">Side quest 0${i + 1}</div><div class="tl-body"><h3>${esc(q.title)}</h3>${q.text ? `<p>${esc(q.text)}</p>` : ""}</div></div>`).join("")}</div></section>
 
   <section id="process" class="wrap">${head("How I take a level from idea to playtest", "Process")}
     <div class="steps">${P.process.map(([t, d], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div></section>

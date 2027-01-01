@@ -19,17 +19,16 @@ window.PROFILE = {
   location: "",                       // leave empty to hide
   email: "Sinhaamaltash07@gmail.com",
   resume: "https://drive.google.com/file/d/1HjtOz_-32sSQnyBDshacj1KVpoH1dZnS/view?usp=sharing",   // put your PDF in /assets with this name
-  formAction: "https://formspree.io/f/xyejpvdj",                     // optional: paste a free Formspree URL (see README). Empty = opens email app.
+  formAction: "",                     // optional: paste a free Formspree URL (see README). Empty = opens email app.
   links: [
     { label: "LinkedIn", url: "https://www.linkedin.com/in/amaltash-sinha/" },
     { label: "itch.io",  url: "https://droanzer.itch.io/" }
     // { label: "YouTube", url: "https://youtube.com/..." },
   ],
-  bio: [
-    "I design experiences that challenge, engage, and tell stories. I have more than two years of hands-on game design experience and have worked on multiple projects across level design, narrative design, and combat systems.",
-    "My main focus is game feel and game mechanics: how an action responds, how a system teaches itself, and how every moment plays in the player's hands. Whether I'm shaping a player's journey or refining a mechanic, I aim for play that is impactful and memorable.",
-    "As a Dungeon Master, I have built narrative stories around the worlds I run, shaping the history, characters, and conflicts that players discover as they explore. Running these live taught me to pace discovery, build tension, and adapt when players do the unexpected. I bring that to quest, narrative, and level design.",
-    "I also teach game design as a professor at Artemisia College of Art and Design and mentor aspiring designers. Explaining my decisions clearly shows in my design documents."
+  bio: [   // wrap words in **stars** to highlight them
+    "**2+ years** designing games across **level design, narrative design and combat systems**, with a focus on **game feel and mechanics**.",
+    "**Kalpavriksha** was selected for **Indie 60 at IGDC 2026** and the **Tokyo Game Showcase**.",
+    "I **teach game design** at Artemisia College of Art and Design. Running tabletop campaigns as a **Dungeon Master** sharpened my pacing and storytelling."
   ],
   skills: [
     { group: "Engines",        items: [["Unreal Engine","Intermediate"],["Unity","Intermediate"],["Godot",""]] },
